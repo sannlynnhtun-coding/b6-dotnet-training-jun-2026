@@ -1,0 +1,311 @@
+@model June2026MiddlewareWebApp.Controllers.LoginController.LoginRequestModel
+
+@{
+    ViewData["Title"] = "Login - KS7 Hotel";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    <script src="~/lib/tailwind/tailwind.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+            * {
+                font-family: 'DM Sans', sans-serif;
+            }
+
+            .heading-font {
+                font-family: 'Playfair Display', serif;
+            }
+
+            body {
+                background: radial-gradient(circle at 10% 10%, rgba(212,175,55,.13), transparent 30%), radial-gradient(circle at 90% 90%, rgba(180,130,50,.12), transparent 30%), #0c1117;
+            }
+
+            .glass {
+                background: rgba(255,255,255,.075);
+                backdrop-filter: blur(25px);
+                -webkit-backdrop-filter: blur(25px);
+                border: 1px solid rgba(255,255,255,.13);
+                box-shadow: 0 25px 80px rgba(0,0,0,.35);
+            }
+
+            .gold-text {
+                background: linear-gradient(120deg,#f9e7a4,#d6ad54,#fff0bc);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            .input-field {
+                width: 100%;
+                padding: 14px 16px;
+                border-radius: 13px;
+                color: white;
+                background: rgba(255,255,255,.055);
+                border: 1px solid rgba(255,255,255,.13);
+                outline: none;
+                transition: .25s;
+            }
+
+                .input-field:focus {
+                    border-color: #d6ad54;
+                    box-shadow: 0 0 0 3px rgba(214,173,84,.12);
+                }
+
+                .input-field::placeholder {
+                    color: #8b929c;
+                }
+
+            .login-btn {
+                background: linear-gradient(120deg,#f2d58b,#c99a42);
+                color: #171717;
+                transition: .25s;
+            }
+
+                .login-btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 30px rgba(201,154,66,.25);
+                }
+
+            .hero-image {
+                background: linear-gradient(to bottom,rgba(8,12,18,.08),rgba(8,12,18,.88)), url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=85') center/cover;
+            }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+
+    <main class="w-full max-w-6xl grid lg:grid-cols-2 overflow-hidden rounded-[30px] glass min-h-[650px]">
+
+        <!-- LEFT HOTEL IMAGE PANEL -->
+        <section class="hero-image relative hidden lg:flex flex-col justify-between p-12">
+
+            <div class="relative z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-2xl">
+                        ✦
+                    </div>
+
+                    <div>
+                        <h1 class="heading-font text-3xl font-bold text-white">
+                            KS7 <span class="gold-text">HOTEL</span>
+                        </h1>
+                        <p class="text-white/60 text-xs tracking-[4px] uppercase">
+                            Hotel Booking System
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-10 max-w-md">
+                <span class="text-amber-300 text-sm tracking-[4px] uppercase">
+                    Welcome to KS7
+                </span>
+
+                <h2 class="heading-font text-5xl text-white leading-tight mt-5">
+                    Comfort Meets
+                    <span class="gold-text">Elegance.</span>
+                </h2>
+
+                <p class="text-white/65 mt-5 leading-7">
+                    Experience premium hospitality management with
+                    a smarter and more elegant hotel booking experience.
+                </p>
+
+                <div class="w-16 h-1 bg-amber-400 rounded-full mt-8"></div>
+            </div>
+
+            <p class="relative z-10 text-white/45 text-xs">
+                © @DateTime.Now.Year KS7 Hotel. All rights reserved.
+            </p>
+
+        </section>
+
+
+        <!-- RIGHT LOGIN PANEL -->
+        <section class="flex items-center justify-center p-6 sm:p-12 lg:p-14">
+
+            <div class="w-full max-w-md">
+
+                <!-- MOBILE LOGO -->
+                <div class="lg:hidden text-center mb-10">
+                    <h1 class="heading-font text-4xl font-bold text-white">
+                        KS7 <span class="gold-text">HOTEL</span>
+                    </h1>
+                    <p class="text-gray-400 text-xs tracking-[3px] mt-2 uppercase">
+                        Hotel Booking System
+                    </p>
+                </div>
+
+                <div class="mb-9">
+                    <span class="text-amber-300 text-xs font-bold tracking-[3px] uppercase">
+                        Staff Portal
+                    </span>
+
+                    <h2 class="heading-font text-4xl text-white mt-3">
+                        Welcome Back
+                    </h2>
+
+                    <p class="text-gray-400 mt-3 text-sm">
+                        Please enter your account details to continue.
+                    </p>
+                </div>
+
+
+                <form asp-controller="Login"
+                      asp-action="IndexAsync"
+                      method="post"
+                      class="space-y-6">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-red-400 text-sm"></div>
+
+                    <!-- USERNAME -->
+                    <div>
+                        <label class="block text-gray-300 text-sm font-semibold mb-2">
+                            Username
+                        </label>
+
+                        <div class="relative">
+                            <input type="text"
+                                   name="Username"
+                                   value="@Model?.Username"
+                                   placeholder="Enter your username"
+                                   autocomplete="username"
+                                   required
+                                   class="input-field pl-12" />
+
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <svg width="19" height="19" fill="none"
+                                     stroke="currentColor" stroke-width="1.7"
+                                     viewBox="0 0 24 24">
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M5 21c0-4 3-7 7-7s7 3 7 7" />
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+
+
+                    <!-- PASSWORD -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-gray-300 text-sm font-semibold">
+                                Password
+                            </label>
+                        </div>
+
+                        <div class="relative">
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   required
+                                   class="input-field pl-12 pr-12" />
+
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <svg width="19" height="19" fill="none"
+                                     stroke="currentColor" stroke-width="1.7"
+                                     viewBox="0 0 24 24">
+                                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                                </svg>
+                            </span>
+
+                            <button type="button"
+                                    id="togglePassword"
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-amber-300"
+                                    aria-label="Show password">
+
+                                <svg id="eyeIcon" width="20" height="20"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.7" viewBox="0 0 24 24">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <!-- REMEMBER ME -->
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox"
+                               id="rememberMe"
+                               name="RememberMe"
+                               value="true"
+                               class="accent-amber-400 w-4 h-4" />
+
+                        <label for="rememberMe"
+                               class="text-gray-400 text-sm cursor-pointer">
+                            Remember me
+                        </label>
+                    </div>
+
+
+                    <!-- LOGIN BUTTON -->
+                    <button type="submit"
+                            class="login-btn w-full py-4 rounded-xl font-bold text-sm tracking-wide">
+                        Sign In to KS7 Hotel
+                        <span class="ml-2">→</span>
+                    </button>
+
+                </form>
+
+
+                <div class="mt-10 text-center">
+                    <div class="border-t border-white/10 pt-6">
+                        <p class="text-gray-500 text-xs">
+                            Authorized hotel staff only.
+                        </p>
+                        <p class="text-gray-600 text-xs mt-2">
+                            Secure Hotel Management Portal
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script>
+            const passwordInput = document.getElementById('password');
+            const toggleButton = document.getElementById('togglePassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            toggleButton.addEventListener('click', function () {
+
+                const isPassword = passwordInput.type === 'password';
+
+                passwordInput.type = isPassword ? 'text' : 'password';
+
+                toggleButton.setAttribute(
+                    'aria-label',
+                    isPassword ? 'Hide password' : 'Show password'
+                );
+
+                eyeIcon.innerHTML = isPassword
+                    ? '<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/>'
+                    : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+            });
+    </script>
+
+</body>
+</html>

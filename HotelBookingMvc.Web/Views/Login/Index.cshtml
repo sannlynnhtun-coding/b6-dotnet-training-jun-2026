@@ -1,0 +1,530 @@
+﻿@model HotelBookingMvc.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null;
+    var returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KS7 Hotel Booking | Sign In</title>
+
+    <!-- Local offline dependencies (No external CDN failures) -->
+    <script>
+            (function () {
+                const origWarn = console.warn;
+                console.warn = function (...args) {
+                    if (args[0] && typeof args[0] === 'string' && args[0].indexOf('cdn.tailwindcss.com') !== -1) {
+                        return;
+                    }
+                    origWarn.apply(console, args);
+                };
+            })();
+    </script>
+    <script src="~/lib/tailwind/tailwind.js" asp-append-version="true"></script>
+    <script src="~/lib/lucide/lucide.min.js" asp-append-version="true"></script>
+
+    <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                background: #ffffff;
+                color: #1e293b;
+                min-height: 100vh;
+            }
+
+            /* Responsive Layout Container */
+            .login-container {
+                display: grid;
+                grid-template-columns: 58% 42%;
+                min-height: 100vh;
+                width: 100%;
+            }
+
+            /* LEFT BRAND PANEL */
+            .brand-panel {
+                background: radial-gradient(ellipse at 25% 20%, rgba(65, 119, 220, .25), transparent 42%),
+                            radial-gradient(ellipse at 85% 85%, rgba(57, 91, 180, .30), transparent 40%),
+                            linear-gradient(145deg, #122138 0%, #0c1a36 52%, #142852 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #ffffff;
+                padding: 40px 24px;
+            }
+
+            .brand-content {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                max-width: 480px;
+            }
+
+            .logo-ring {
+                width: 150px;
+                height: 150px;
+                border-radius: 9999px;
+                background: rgba(255, 255, 255, 0.98);
+                box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 24px;
+            }
+
+            .brand-title {
+                font-size: 36px;
+                font-weight: 800;
+                letter-spacing: -0.025em;
+                color: #ffffff;
+                line-height: 1.2;
+            }
+
+            .brand-subtitle {
+                margin-top: 14px;
+                font-size: 16px;
+                line-height: 1.6;
+                color: rgba(224, 235, 255, 0.85);
+            }
+
+            .brand-tagline {
+                margin-top: 28px;
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 11px;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: rgba(191, 219, 254, 0.7);
+            }
+
+            .brand-line {
+                width: 30px;
+                height: 1px;
+                background: rgba(147, 197, 253, 0.5);
+            }
+
+            /* RIGHT FORM PANEL */
+            .login-area {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: #ffffff;
+                padding: 40px 32px;
+            }
+
+            .login-card {
+                width: 100%;
+                max-width: 390px;
+            }
+
+            .form-header {
+                margin-bottom: 28px;
+            }
+
+            .form-header h2 {
+                font-size: 28px;
+                font-weight: 700;
+                color: #0f172a;
+                letter-spacing: -0.02em;
+            }
+
+            .form-header p {
+                margin-top: 6px;
+                font-size: 14px;
+                color: #64748b;
+            }
+
+            /* Input Controls */
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .form-label {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: #475569;
+            }
+
+            .input-wrapper {
+                display: flex;
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .input-icon {
+                width: 44px;
+                min-width: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid #dce4ef;
+                border-right: 0;
+                border-radius: 12px 0 0 12px;
+                color: #64748b;
+                background: #f8fafc;
+            }
+
+            .login-input {
+                width: 100%;
+                height: 48px;
+                border: 1px solid #dce4ef;
+                border-radius: 0 12px 12px 0;
+                background: #f1f5f9;
+                padding: 0 14px;
+                color: #0f172a;
+                font-size: 14px;
+                outline: none;
+                transition: all 0.2s ease;
+            }
+
+            .login-input:focus {
+                border-color: #2563eb;
+                background: #ffffff;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            }
+
+            .password-container {
+                position: relative;
+                flex: 1;
+                display: flex;
+            }
+
+            .password-container input {
+                padding-right: 44px;
+            }
+
+            .password-toggle-btn {
+                position: absolute;
+                right: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+                border: none;
+                color: #64748b;
+                cursor: pointer;
+                padding: 4px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .password-toggle-btn:hover {
+                color: #0f172a;
+            }
+
+            /* Checkbox & Options */
+            .form-options {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 24px;
+            }
+
+            .checkbox-label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: #475569;
+                cursor: pointer;
+                user-select: none;
+            }
+
+            .checkbox-label input {
+                width: 16px;
+                height: 16px;
+                accent-color: #1d4ed8;
+                cursor: pointer;
+            }
+
+            /* Submit Button */
+            .sign-in-button {
+                width: 100%;
+                height: 48px;
+                border: none;
+                border-radius: 12px;
+                background: linear-gradient(135deg, #0f1f3d 0%, #1e3a8a 100%);
+                color: #ffffff;
+                font-size: 14px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                cursor: pointer;
+                box-shadow: 0 4px 14px rgba(15, 31, 61, 0.25);
+                transition: all 0.2s ease;
+            }
+
+            .sign-in-button:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 20px rgba(15, 31, 61, 0.35);
+            }
+
+            .sign-in-button:active {
+                transform: translateY(0);
+            }
+
+            /* Alert Messages */
+            .alert-error {
+                background: #fef2f2;
+                border: 1px solid #fecaca;
+                color: #b91c1c;
+                border-radius: 12px;
+                padding: 12px 14px;
+                font-size: 13px;
+                margin-bottom: 20px;
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .alert-error ul {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .footer-note {
+                margin-top: 32px;
+                text-align: center;
+                font-size: 12px;
+                color: #64748b;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            /* Responsive Breakpoints */
+            @@media (max-width: 900px) {
+                .login-container {
+                    grid-template-columns: 1fr;
+                }
+
+                .brand-panel {
+                    min-height: 240px;
+                    padding: 30px 20px;
+                }
+
+                .logo-ring {
+                    width: 90px;
+                    height: 90px;
+                    margin-bottom: 14px;
+                }
+
+                .logo-ring svg {
+                    width: 60px;
+                    height: 60px;
+                }
+
+                .brand-title {
+                    font-size: 24px;
+                }
+
+                .brand-subtitle {
+                    font-size: 13px;
+                    margin-top: 8px;
+                }
+
+                .brand-tagline {
+                    margin-top: 16px;
+                }
+
+                .login-area {
+                    padding: 32px 20px;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <main class="login-container">
+
+        <!-- LEFT: BRANDING PANEL -->
+        <section class="brand-panel">
+            <div class="brand-content">
+                <div class="logo-ring brand-logo">
+                    <!-- Hotel logo -->
+                    <svg viewBox="0 0 100 100" style="width: 100px; height: 100px;"
+                         fill="none" xmlns="http://www.w3.org/2000/svg"
+                         aria-label="KS7 Hotel logo" role="img">
+                        <circle cx="50" cy="50" r="46" fill="#EEF4FF" />
+                        <path d="M20 78V39L34 48V33L50 43V26L67 38V32L80 41V78H20Z"
+                              fill="#18396F" />
+                        <path d="M40 78V59C40 53 44 49 50 49C56 49 60 53 60 59V78"
+                              fill="#42A5F5" />
+                        <path d="M27 49H34V56H27V49ZM27 62H34V69H27V62ZM66 49H73V56H66V49ZM66 62H73V69H66V62Z"
+                              fill="#FFFFFF" />
+                        <path d="M15 79H85" stroke="#42A5F5" stroke-width="4"
+                              stroke-linecap="round" />
+                        <path d="M36 22L50 14L64 22L60 29H40L36 22Z"
+                              fill="#D5A84B" />
+                        <path d="M44 22V28M50 19V28M56 22V28"
+                              stroke="#FFFFFF" stroke-width="1.5" />
+                    </svg>
+                </div>
+
+                <h1 class="brand-title">
+                    KS7 Hotel Booking
+                </h1>
+
+                <p class="brand-subtitle">
+                    Your Comfort, Our Priority.
+                    <br />
+                    Manage your hotel with confidence.
+                </p>
+
+                <div class="brand-tagline">
+                    <span class="brand-line"></span>
+                    Hotel Management System
+                    <span class="brand-line"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: LOGIN FORM -->
+        <section class="login-area">
+            <div class="login-card">
+
+                <div class="form-header">
+                    <h2>Welcome back</h2>
+                    <p>Please enter your employee credentials to sign in.</p>
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert-error" role="alert">
+                        <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0; color: #dc2626;"></i>
+                        <div asp-validation-summary="All"></div>
+                    </div>
+                }
+
+                @if (TempData["Success"] != null)
+                {
+                    <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="check-circle" style="width: 18px; height: 18px; color: #059669;"></i>
+                        <span>@TempData["Success"]</span>
+                    </div>
+                }
+
+                <form asp-controller="Login"
+                      asp-action="Index"
+                      asp-route-returnUrl="@returnUrl"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label asp-for="Username" class="form-label">
+                            Username or Email
+                        </label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <i data-lucide="user-round" style="width: 18px; height: 18px;"></i>
+                            </span>
+
+                            <input asp-for="Username"
+                                   type="text"
+                                   autocomplete="username"
+                                   placeholder="Enter username or email"
+                                   required
+                                   class="login-input" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="form-label">
+                            Password
+                        </label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <i data-lucide="lock-keyhole" style="width: 18px; height: 18px;"></i>
+                            </span>
+
+                            <div class="password-container">
+                                <input asp-for="Password"
+                                       id="Password"
+                                       type="password"
+                                       autocomplete="current-password"
+                                       placeholder="Enter your password"
+                                       required
+                                       class="login-input" />
+
+                                <button type="button"
+                                        id="togglePassword"
+                                        aria-label="Show password"
+                                        class="password-toggle-btn">
+                                    <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input asp-for="RememberMe" type="checkbox" />
+                            Remember me
+                        </label>
+                    </div>
+
+                    <button type="submit" class="sign-in-button">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </form>
+
+                <div class="footer-note">
+                    <i data-lucide="shield-check" style="width: 16px; height: 16px; color: #2563eb;"></i>
+                    <span>Protected by Role-Based Access Control</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+
+            const passwordInput = document.getElementById("Password");
+            const togglePassword = document.getElementById("togglePassword");
+
+            if (passwordInput && togglePassword) {
+                togglePassword.addEventListener("click", function () {
+                    const isPassword = passwordInput.type === "password";
+                    passwordInput.type = isPassword ? "text" : "password";
+
+                    togglePassword.setAttribute(
+                        "aria-label",
+                        isPassword ? "Hide password" : "Show password"
+                    );
+
+                    togglePassword.innerHTML = isPassword
+                        ? '<i data-lucide="eye-off" style="width: 18px; height: 18px;"></i>'
+                        : '<i data-lucide="eye" style="width: 18px; height: 18px;"></i>';
+
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                        lucide.createIcons();
+                    }
+                });
+            }
+    </script>
+</body>
+</html>

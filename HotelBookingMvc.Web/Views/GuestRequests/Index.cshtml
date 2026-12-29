@@ -1,0 +1,339 @@
+@model HotelBookingMvc.Web.ViewModels.GuestRequestIndexViewModel
+
+@{
+    ViewData["Title"] = "Guest Requests";
+}
+
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/40">
+                    <i data-lucide="concierge-bell" class="w-5 h-5"></i>
+                </span>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                        Guest Requests
+                    </h1>
+                    <p class="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        Manage post-booking additional services and extra beds requested by in-house guests.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <a asp-action="Create"
+           class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:shadow transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            New Guest Request
+        </a>
+    </div>
+
+    <!-- Feedback Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-4 text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
+            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-4 text-rose-800 dark:text-rose-300 text-sm flex items-center gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- Overview Metrics Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Requests -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Total Requests</span>
+                <span class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.TotalRequests</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">All guest service orders</p>
+        </div>
+
+        <!-- Pending Approval -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Pending Approval</span>
+                <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.PendingCount</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Awaiting staff confirmation</p>
+        </div>
+
+        <!-- Active / In Progress -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Active / In Progress</span>
+                <span class="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.InProgressCount</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Approved and delivering</p>
+        </div>
+
+        <!-- Completed & Revenue -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Approved Total</span>
+                <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400">
+                    <i data-lucide="badge-check" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.TotalApprovedRevenue.ToString("N0") <span class="text-xs font-normal text-slate-500">MMK</span></div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">@Model.CompletedCount completed orders</p>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+        <form method="get" asp-action="Index" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Search Keyword -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Search
+                    </label>
+                    <div class="relative">
+                        <input type="text" name="keyword" value="@Model.SearchKeyword"
+                               placeholder="Booking No, Guest, Room, Request No..."
+                               class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 pl-9 pr-3 py-2 text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+                        <span class="absolute left-3 top-2.5 text-slate-400">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Request Type Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Request Type
+                    </label>
+                    <select name="type" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        <option value="All" selected="@(Model.FilterType == "All" || string.IsNullOrEmpty(Model.FilterType))">All Types</option>
+                        <option value="Service" selected="@(Model.FilterType == "Service")">Services Only</option>
+                        <option value="ExtraBed" selected="@(Model.FilterType == "ExtraBed")">Extra Beds Only</option>
+                        <option value="Both" selected="@(Model.FilterType == "Both")">Services & Extra Beds</option>
+                    </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Status
+                    </label>
+                    <select name="status" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        <option value="All" selected="@(Model.FilterStatus == "All" || string.IsNullOrEmpty(Model.FilterStatus))">All Statuses</option>
+                        <option value="Pending" selected="@(Model.FilterStatus == "Pending")">Pending</option>
+                        <option value="Approved" selected="@(Model.FilterStatus == "Approved")">Approved</option>
+                        <option value="In Progress" selected="@(Model.FilterStatus == "In Progress")">In Progress</option>
+                        <option value="Completed" selected="@(Model.FilterStatus == "Completed")">Completed</option>
+                        <option value="Rejected" selected="@(Model.FilterStatus == "Rejected")">Rejected</option>
+                    </select>
+                </div>
+
+                <!-- Date Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Request Date
+                    </label>
+                    <input type="date" name="date" value="@Model.FilterDate"
+                           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <a asp-action="Index" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                    Reset Filters
+                </a>
+                <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <div class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-900/60 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                        <th class="p-4">Request No</th>
+                        <th class="p-4">Booking & Guest</th>
+                        <th class="p-4">Room</th>
+                        <th class="p-4">Request Type</th>
+                        <th class="p-4">Request Date</th>
+                        <th class="p-4">Additional Amount</th>
+                        <th class="p-4">Status</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                    @foreach (var item in Model.Requests)
+                    {
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
+                            <!-- Request No -->
+                            <td class="p-4 whitespace-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.GuestRequestId"
+                                   class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1.5">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                    @item.RequestNo
+                                </a>
+                            </td>
+
+                            <!-- Booking & Guest -->
+                            <td class="p-4">
+                                <div class="font-semibold text-slate-900 dark:text-white">@item.CustomerName</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                                    <span class="font-medium text-slate-700 dark:text-slate-300">@item.BookingNo</span>
+                                    <span>•</span>
+                                    <span>@item.CustomerPhone</span>
+                                </div>
+                            </td>
+
+                            <!-- Room -->
+                            <td class="p-4 whitespace-nowrap">
+                                <div class="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                    <i data-lucide="door-closed" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    Room @item.RoomNumber
+                                </div>
+                                <div class="text-xs text-slate-400 mt-0.5">@item.RoomTypeName</div>
+                            </td>
+
+                            <!-- Request Type Badge -->
+                            <td class="p-4 whitespace-nowrap">
+                                @if (item.RequestType == "Both")
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300">
+                                        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                        Service & Extra Bed
+                                    </span>
+                                }
+                                else if (item.RequestType == "ExtraBed")
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/60 px-2.5 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
+                                        <i data-lucide="bed" class="w-3.5 h-3.5"></i>
+                                        Extra Bed (@item.ExtraBedItemCount)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                        Services (@item.ServiceItemCount)
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Request Date -->
+                            <td class="p-4 whitespace-nowrap text-slate-600 dark:text-slate-300 text-xs">
+                                <div>@item.RequestDate.ToString("dd MMM yyyy")</div>
+                                <div class="text-slate-400">@item.RequestDate.ToString("hh:mm tt")</div>
+                            </td>
+
+                            <!-- Additional Amount -->
+                            <td class="p-4 whitespace-nowrap">
+                                <div class="font-bold text-slate-900 dark:text-white">@item.TotalAmount.ToString("N0") MMK</div>
+                                @if (item.RequestType == "Both")
+                                {
+                                    <div class="text-[11px] text-slate-400">
+                                        Svc: @item.ServiceTotal.ToString("N0") • Bed: @item.ExtraBedTotal.ToString("N0")
+                                    </div>
+                                }
+                            </td>
+
+                            <!-- Status Badge -->
+                            <td class="p-4 whitespace-nowrap">
+                                @if (item.Status == "Pending")
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        Pending
+                                    </span>
+                                }
+                                else if (item.Status == "Approved")
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                        Approved
+                                    </span>
+                                }
+                                else if (item.Status == "In Progress")
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                        In Progress
+                                    </span>
+                                }
+                                else if (item.Status == "Completed")
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Completed
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        Rejected
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Action Buttons -->
+                            <td class="p-4 whitespace-nowrap text-right">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a asp-action="Details" asp-route-id="@item.GuestRequestId"
+                                       class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white text-xs font-medium transition inline-flex items-center gap-1">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                        Details
+                                    </a>
+                                    <a asp-controller="Booking" asp-action="Details" asp-route-id="@item.BookingId"
+                                       class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 text-xs font-medium transition inline-flex items-center gap-1"
+                                       title="View Original Booking">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Requests.Any())
+        {
+            <div class="py-12 px-6 text-center space-y-3">
+                <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
+                    <i data-lucide="concierge-bell" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800 dark:text-slate-200">No guest requests found</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                    There are no guest requests matching the selected filters.
+                </p>
+                <div class="pt-2">
+                    <a asp-action="Create" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        New Guest Request
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

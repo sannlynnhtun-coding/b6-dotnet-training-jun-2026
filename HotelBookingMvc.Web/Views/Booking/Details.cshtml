@@ -1,0 +1,543 @@
+@model HotelBookingMvc.Web.ViewModels.BookingDetailViewModel
+
+@{
+    ViewData["Title"] = "Booking Details";
+
+    string statusClass = Model.Status switch
+    {
+        "Pending" =>
+            "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700",
+
+        "Confirmed" =>
+            "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700",
+
+        "CheckedIn" =>
+            "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700",
+
+        "CheckedOut" =>
+            "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600",
+
+        "Cancelled" =>
+            "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700",
+
+        _ =>
+            "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600"
+    };
+
+    string modeLabel    = Model.PricingMode == "Hourly" ? "Hourly" : "Nightly";
+    string unitsLabel   = Model.PricingMode == "Hourly" ? "Billable Hours" : "Billable Nights";
+    string rateLabel    = Model.PricingMode == "Hourly" ? "Rate / Hour" : "Rate / Night";
+}
+
+<div class="w-full space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-2">
+                <a asp-action="Index" class="hover:text-slate-700 dark:hover:text-slate-200">
+                    Bookings
+                </a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-slate-700 dark:text-slate-200 font-medium">Details</span>
+            </div>
+
+            <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Reservation Details
+            </h1>
+
+            <p class="text-slate-500 dark:text-slate-400 mt-1">
+                Complete guest reservation information, pricing breakdown, and tokens.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-bold @statusClass">
+                <span class="w-2 h-2 rounded-full bg-current"></span>
+                @Model.Status
+            </span>
+
+            <!-- Pricing Mode Badge -->
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold
+                @(Model.PricingMode == "Hourly"
+                    ? "bg-violet-50 text-violet-700 border border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-700"
+                    : "bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-700")">
+                <i data-lucide="@(Model.PricingMode == "Hourly" ? "clock" : "moon")" class="w-3.5 h-3.5"></i>
+                @modeLabel
+            </span>
+
+            @if (Model.Status != "Cancelled" && Model.Status != "CheckedOut")
+            {
+                <a asp-action="Edit" asp-route-id="@Model.BookingId"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm shadow-sm transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                    Edit
+                </a>
+            }
+
+            @if (Model.Services.Any())
+            {
+                <a asp-action="PrintServiceTokens" asp-route-id="@Model.BookingId"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition"
+                   title="Print tokens for additional services">
+                    <i data-lucide="ticket" class="w-4 h-4"></i>
+                    Print Tokens
+                </a>
+            }
+
+            @if (Model.Status == "Pending")
+            {
+                <form asp-action="Confirm" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.BookingId" />
+                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        Confirm
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == "Confirmed")
+            {
+                <a asp-controller="CheckIn" asp-action="Index" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    Check-in
+                </a>
+            }
+
+            @if (Model.Status == "CheckedIn")
+            {
+                <a asp-controller="CheckOut" asp-action="Index" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-semibold text-sm shadow-sm transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    Check-out
+                </a>
+            }
+
+            @if (Model.Status != "Cancelled")
+            {
+                <a asp-controller="Payment" asp-action="Create" asp-route-bookingId="@Model.BookingId" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                    Payment
+                </a>
+            }
+
+            @if (Model.Status == "CheckedIn" || Model.Status == "Confirmed")
+            {
+                <a asp-controller="GuestRequests" asp-action="Create" asp-route-bookingId="@Model.BookingId"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition">
+                    <i data-lucide="concierge-bell" class="w-4 h-4"></i>
+                    Guest Request
+                </a>
+            }
+
+            @if (Model.Status != "Cancelled" && Model.Status != "CheckedOut")
+            {
+                <form asp-action="Cancel" method="post" class="inline"
+                      data-confirm="Are you sure you want to cancel booking #@Model.BookingNo? The reserved room will become available again."
+                      data-confirm-title="Cancel Reservation"
+                      data-confirm-btn="Yes, Cancel Booking"
+                      data-cancel-btn="Keep Reservation"
+                      data-confirm-variant="danger">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.BookingId" />
+                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 dark:text-rose-300 dark:border-rose-800 font-semibold text-sm transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                        Cancel
+                    </button>
+                </form>
+            }
+
+            <a asp-action="Index"
+               class="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Booking Number Banner -->
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <i data-lucide="calendar-check" class="w-7 h-7 text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider font-semibold text-slate-400">Reservation Reference</p>
+                    <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">
+                        @Model.BookingNo
+                    </h2>
+                </div>
+            </div>
+
+            <div class="md:text-right">
+                <p class="text-xs uppercase tracking-wider font-semibold text-slate-400">Booking Created</p>
+                <p class="font-semibold text-slate-800 dark:text-slate-200 mt-1 text-sm">
+                    @Model.BookingDate.ToString("dd MMM yyyy, hh:mm tt")
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Guest Information -->
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <div class="flex items-center gap-3 pb-5 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+                    <i data-lucide="user-round" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-slate-900 dark:text-white">Guest Information</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Guest contact and registration details</p>
+                </div>
+            </div>
+
+            <div class="pt-5 space-y-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Customer Name</p>
+                    <p class="text-base font-bold text-slate-900 dark:text-white mt-1">@Model.CustomerName</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Phone Number</p>
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mt-1">@(Model.CustomerPhone ?? "Not provided")</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Details -->
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <div class="flex items-center gap-3 pb-5 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
+                    <i data-lucide="bed-double" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-slate-900 dark:text-white">Room Assigned</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Room number and room category</p>
+                </div>
+            </div>
+
+            <div class="pt-5 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-500 dark:text-slate-400">Room Number</span>
+                    <span class="font-bold text-lg text-slate-900 dark:text-white">Room @Model.RoomNumber</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-slate-500 dark:text-slate-400">Room Type</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">@Model.RoomTypeName</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stay Schedule (Task 4) -->
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <div class="flex items-center gap-3 pb-5 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-11 h-11 rounded-xl bg-violet-50 dark:bg-violet-900/30 flex items-center justify-center">
+                    <i data-lucide="calendar" class="w-5 h-5 text-violet-600 dark:text-violet-400"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-slate-900 dark:text-white">Stay Schedule</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Check-in, check-out, and manual adjustments</p>
+                </div>
+            </div>
+
+            <div class="pt-5 space-y-3.5 text-sm">
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 dark:text-slate-400">Booked Check-in</span>
+                    <span class="font-semibold text-slate-900 dark:text-white">
+                        @Model.CheckInDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                    </span>
+                </div>
+
+                @if (Model.ActualCheckInDateTime.HasValue)
+                {
+                    <div class="flex justify-between items-center text-xs text-indigo-600 dark:text-indigo-400">
+                        <span>Actual / Requested Arrival</span>
+                        <span class="font-bold">
+                            @Model.ActualCheckInDateTime.Value.ToString("dd MMM yyyy, hh:mm tt")
+                            @if (Model.EarlyCheckInMinutes > 0)
+                            {
+                                <span>(@(Model.EarlyCheckInMinutes / 60)h @(Model.EarlyCheckInMinutes % 60)m early)</span>
+                            }
+                        </span>
+                    </div>
+                }
+
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 dark:text-slate-400">Booked Check-out</span>
+                    <span class="font-semibold text-slate-900 dark:text-white">
+                        @Model.CheckOutDateTime.ToString("dd MMM yyyy, hh:mm tt")
+                    </span>
+                </div>
+
+                @if (Model.ActualCheckOutDateTime.HasValue)
+                {
+                    <div class="flex justify-between items-center text-xs text-indigo-600 dark:text-indigo-400">
+                        <span>Actual / Requested Departure</span>
+                        <span class="font-bold">
+                            @Model.ActualCheckOutDateTime.Value.ToString("dd MMM yyyy, hh:mm tt")
+                            @if (Model.LateCheckOutMinutes > 0)
+                            {
+                                <span>(@(Model.LateCheckOutMinutes / 60)h @(Model.LateCheckOutMinutes % 60)m late)</span>
+                            }
+                        </span>
+                    </div>
+                }
+
+                <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-slate-700">
+                    <span class="text-slate-500 dark:text-slate-400">Pricing Mode</span>
+                    <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs">
+                        @modeLabel
+                    </span>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <span class="text-slate-500 dark:text-slate-400">@unitsLabel</span>
+                    <span class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs">
+                        @Model.BillableUnits
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Amount Summary (Tasks 3, 4) -->
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <div class="flex items-center gap-3 pb-5 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-slate-900 dark:text-white">Amount Breakdown</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Room rates, adjustments, and services</p>
+                </div>
+            </div>
+
+            <div class="pt-5 space-y-3 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">@rateLabel</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">
+                        @Model.RoomRate.ToString("N2") MMK
+                    </span>
+                </div>
+
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Room Subtotal</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200">
+                        @Model.RoomSubtotal.ToString("N2") MMK
+                    </span>
+                </div>
+
+                @if (Model.ExtraBedQty > 0)
+                {
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">
+                            Extra Bed (@Model.ExtraBedQty &times; @Model.ExtraBedPrice.ToString("N2") &times; @Model.BillableUnits units)
+                        </span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">
+                            @Model.ExtraBedSubtotal.ToString("N2") MMK
+                        </span>
+                    </div>
+                }
+
+                @if (Model.EarlyCheckInCharge > 0)
+                {
+                    <div class="flex justify-between text-indigo-600 dark:text-indigo-400">
+                        <span>Early Check-In Fee</span>
+                        <span class="font-semibold">+ @Model.EarlyCheckInCharge.ToString("N2") MMK</span>
+                    </div>
+                }
+
+                @if (Model.LateCheckOutCharge > 0)
+                {
+                    <div class="flex justify-between text-indigo-600 dark:text-indigo-400">
+                        <span>Late Check-Out Fee</span>
+                        <span class="font-semibold">+ @Model.LateCheckOutCharge.ToString("N2") MMK</span>
+                    </div>
+                }
+
+                @if (Model.ServicesSubtotal > 0)
+                {
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Additional Services</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">
+                            @Model.ServicesSubtotal.ToString("N2") MMK
+                        </span>
+                    </div>
+                }
+
+                @if (Model.ApprovedRequestsTotal > 0)
+                {
+                    <div class="flex justify-between text-teal-700 dark:text-teal-400">
+                        <span class="flex items-center gap-1.5">
+                            <i data-lucide="concierge-bell" class="w-3.5 h-3.5"></i>
+                            Guest Requests (Approved)
+                        </span>
+                        <span class="font-semibold">
+                            + @Model.ApprovedRequestsTotal.ToString("N2") MMK
+                        </span>
+                    </div>
+                }
+
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                    <span class="font-extrabold text-slate-900 dark:text-white text-base">Grand Total</span>
+                    <div class="text-right">
+                        <p class="text-2xl font-black text-blue-600 dark:text-blue-400">
+                            @Model.Amount.ToString("N2")
+                        </p>
+                        <p class="text-xs text-slate-400 font-semibold">MMK</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Additional Services & Printable Tokens Panel (Task 2) -->
+    @if (Model.Services.Any())
+    {
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <div class="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center">
+                        <i data-lucide="concierge-bell" class="w-5 h-5 text-rose-600 dark:text-rose-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-slate-900 dark:text-white">Additional Services &amp; Amenities</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Custom entered service prices attached to this reservation</p>
+                    </div>
+                </div>
+
+                <a asp-action="PrintServiceTokens" asp-route-id="@Model.BookingId"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Print Service Tokens
+                </a>
+            </div>
+
+            <div class="pt-5 overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs uppercase text-slate-400 border-b border-slate-100 dark:border-slate-700">
+                        <tr>
+                            <th class="py-3 pr-4">Service</th>
+                            <th class="py-3 pr-4">Qty</th>
+                            <th class="py-3 pr-4">Custom Unit Price</th>
+                            <th class="py-3 pr-4">Notes</th>
+                            <th class="py-3 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                        @foreach (var svc in Model.Services)
+                        {
+                            <tr>
+                                <td class="py-3.5 pr-4 font-bold text-slate-900 dark:text-white">@svc.ServiceName</td>
+                                <td class="py-3.5 pr-4 text-slate-600 dark:text-slate-300">@svc.Qty.ToString("N0")</td>
+                                <td class="py-3.5 pr-4 text-slate-600 dark:text-slate-300 font-semibold">@svc.UnitPrice.ToString("N2") MMK</td>
+                                <td class="py-3.5 pr-4 text-xs text-slate-500 italic">@(string.IsNullOrWhiteSpace(svc.Notes) ? "—" : svc.Notes)</td>
+                                <td class="py-3.5 text-right font-bold text-slate-900 dark:text-white">
+                                    @svc.TotalAmount.ToString("N2") MMK
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
+                <span>Printable tokens generate 1 token voucher per service quantity unit.</span>
+                <a asp-action="PrintServiceTokens" asp-route-id="@Model.BookingId"
+                   class="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+                    <i data-lucide="ticket" class="w-3.5 h-3.5"></i>
+                    Generate &amp; Print Service Tokens &rarr;
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Remarks -->
+    @if (!string.IsNullOrWhiteSpace(Model.Remarks))
+    {
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+            <h2 class="font-bold text-slate-900 dark:text-white mb-2 text-sm uppercase tracking-wider">Remarks / Notes</h2>
+            <p class="text-slate-700 dark:text-slate-300 text-sm">@Model.Remarks</p>
+        </div>
+    }
+
+    <!-- Guest Requests Panel -->
+    @{
+        var hasRequests = Model.GuestRequestSummaries.Any();
+        var showCheckedIn = Model.Status == "CheckedIn" || Model.Status == "Confirmed";
+    }
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+        <div class="flex items-center justify-between pb-5 border-b border-slate-100 dark:border-slate-700">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center">
+                    <i data-lucide="concierge-bell" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-slate-900 dark:text-white">Guest Requests</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">In-stay guest requests &amp; extra charges</p>
+                </div>
+            </div>
+            @if (showCheckedIn)
+            {
+                <a asp-controller="GuestRequests" asp-action="Create" asp-route-bookingId="@Model.BookingId"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    New Request
+                </a>
+            }
+        </div>
+
+        @if (!hasRequests)
+        {
+            <div class="py-10 flex flex-col items-center justify-center text-center gap-3 text-slate-400 dark:text-slate-500">
+                <i data-lucide="inbox" class="w-10 h-10"></i>
+                <p class="text-sm">No guest requests recorded for this reservation.</p>
+            </div>
+        }
+        else
+        {
+            <div class="pt-4 overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs uppercase text-slate-400 border-b border-slate-100 dark:border-slate-700">
+                        <tr>
+                            <th class="py-3 pr-4">Request #</th>
+                            <th class="py-3 pr-4">Date</th>
+                            <th class="py-3 pr-4">Type</th>
+                            <th class="py-3 pr-4">Status</th>
+                            <th class="py-3 pr-4 text-right">Services</th>
+                            <th class="py-3 pr-4 text-right">Extra Beds</th>
+                            <th class="py-3 text-right">Total</th>
+                            <th class="py-3 pl-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                        @foreach (var r in Model.GuestRequestSummaries)
+                        {
+                            <tr>
+                                <td class="py-3 pr-4 font-bold text-slate-900 dark:text-white">@r.RequestNo</td>
+                                <td class="py-3 pr-4 text-xs text-slate-500">@r.RequestDate.ToString("dd MMM yyyy")</td>
+                                <td class="py-3 pr-4 text-slate-700 dark:text-slate-300">@r.RequestType</td>
+                                <td class="py-3 pr-4">
+                                    <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                                        @r.Status
+                                    </span>
+                                </td>
+                                <td class="py-3 pr-4 text-right text-slate-600 dark:text-slate-400">@r.ServiceTotal.ToString("N2")</td>
+                                <td class="py-3 pr-4 text-right text-slate-600 dark:text-slate-400">@r.ExtraBedTotal.ToString("N2")</td>
+                                <td class="py-3 text-right font-bold text-slate-900 dark:text-white">@r.TotalAmount.ToString("N2") MMK</td>
+                                <td class="py-3 pl-4 text-right">
+                                    <a asp-controller="GuestRequests" asp-action="Details" asp-route-id="@r.GuestRequestId"
+                                       class="text-blue-600 dark:text-blue-400 hover:underline font-semibold text-xs">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

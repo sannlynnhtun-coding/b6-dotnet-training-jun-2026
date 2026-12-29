@@ -1,0 +1,364 @@
+@model Hotelbooking.Database.Models.TblService
+
+@{
+    ViewData["Title"] = "Add Service";
+
+    var categories = ViewBag.Categories as List<Hotelbooking.Database.Models.TblServiceCategory>
+                     ?? new List<Hotelbooking.Database.Models.TblServiceCategory>();
+}
+
+<div class="max-w-6xl mx-auto">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-8">
+        <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-2">
+            <i data-lucide="utensils" class="w-4 h-4"></i>
+            <a asp-controller="Service" asp-action="Index" class="hover:text-slate-700 dark:hover:text-slate-200">Hotel Services</a>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            <span class="text-slate-700 dark:text-slate-200">Add Service</span>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">
+                    Add Food &amp; Drink Service
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400 mt-1">
+                    Add a new food or drink service for hotel guests.
+                </p>
+            </div>
+
+            <a asp-controller="Service"
+               asp-action="Index"
+               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back to Services
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
+
+        <!-- CARD HEADER -->
+        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+                <i data-lucide="utensils" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-slate-900 dark:text-white">
+                    Service Information
+                </h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Add the service details and food photo.
+                </p>
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <form asp-controller="Service"
+              asp-action="Create"
+              method="post"
+              enctype="multipart/form-data"
+              class="p-6">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="mb-6 text-sm text-rose-600 dark:text-rose-400"></div>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="mb-6 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-sm text-rose-700 dark:text-rose-400">
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0 mt-0.5"></i>
+                        <span>@TempData["Error"]</span>
+                    </div>
+                </div>
+            }
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+                <!-- LEFT SIDE -->
+                <div class="space-y-6">
+
+                    <!-- SERVICE NAME -->
+                    <div>
+                        <label asp-for="ServiceName" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Service Name <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="utensils" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input asp-for="ServiceName"
+                                   type="text"
+                                   placeholder="Example: Chicken Burger"
+                                   class="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500 transition" />
+                        </div>
+                        <span asp-validation-for="ServiceName" class="text-sm text-rose-500"></span>
+                    </div>
+
+                    <!-- SERVICE CATEGORY -->
+                    <div>
+                        <label asp-for="ServiceCategoryId" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Category <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="tag" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <select asp-for="ServiceCategoryId"
+                                    class="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-blue-500 transition appearance-none">
+                                <option value="">-- Select Category --</option>
+                                @foreach (var cat in categories)
+                                {
+                                    <option value="@cat.ServiceCategoryId">@cat.CategoryName</option>
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="ServiceCategoryId" class="text-sm text-rose-500"></span>
+                        @if (!categories.Any())
+                        {
+                            <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                No categories found. A default category will be assigned automatically.
+                            </p>
+                        }
+                    </div>
+
+                    <!-- PRICE -->
+                    <div>
+                        <label asp-for="Price" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Price <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="banknote" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <input asp-for="Price"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   placeholder="Example: 5000"
+                                   class="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500 transition" />
+                        </div>
+                        <span asp-validation-for="Price" class="text-sm text-rose-500"></span>
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div>
+                        <label asp-for="Description" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                            Description
+                        </label>
+                        <textarea asp-for="Description"
+                                  rows="5"
+                                  placeholder="Describe this food or drink service..."
+                                  class="w-full px-4 py-3 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder-slate-400 outline-none resize-none focus:ring-2 focus:ring-blue-500 transition"></textarea>
+                        <div class="flex justify-between mt-1">
+                            <span asp-validation-for="Description" class="text-sm text-rose-500"></span>
+                            <span id="descriptionCount" class="text-xs text-slate-400">0 / 300</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT SIDE PHOTO -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                        Service Photo
+                    </label>
+
+                    <!-- DROP ZONE -->
+                    <div id="dropZone"
+                         class="relative min-h-[380px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900/60 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 hover:border-blue-400 transition-all duration-300 cursor-pointer overflow-hidden">
+
+                        <!-- UPLOAD CONTENT -->
+                        <div id="uploadContent" class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+                            <div class="w-20 h-20 rounded-2xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-5">
+                                <i data-lucide="cloud-upload" class="w-10 h-10 text-blue-600 dark:text-blue-400"></i>
+                            </div>
+
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white">
+                                Drop your food photo here
+                            </h3>
+
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                                or click to browse from your computer
+                            </p>
+
+                            <div class="mt-5 flex flex-wrap justify-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">JPG</span>
+                                <span class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">JPEG</span>
+                                <span class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">PNG</span>
+                                <span class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">WEBP</span>
+                            </div>
+
+                            <p class="text-xs text-slate-400 mt-4">
+                                Recommended: 800 × 600 or higher &bull; Max 5 MB
+                            </p>
+                        </div>
+
+                        <!-- IMAGE PREVIEW -->
+                        <div id="previewContainer" class="hidden absolute inset-0 bg-white dark:bg-slate-900">
+                            <img id="imagePreview" src="" alt="Preview" class="w-full h-full object-cover" />
+
+                            <!-- OVERLAY -->
+                            <div class="absolute inset-0 bg-black/0 hover:bg-black/40 transition flex items-center justify-center opacity-0 hover:opacity-100">
+                                <div class="text-center text-white">
+                                    <i data-lucide="refresh-cw" class="w-8 h-8 mx-auto"></i>
+                                    <p class="font-semibold mt-2">Change Photo</p>
+                                </div>
+                            </div>
+
+                            <!-- REMOVE BUTTON -->
+                            <button type="button"
+                                    id="removePhoto"
+                                    class="absolute top-4 right-4 w-10 h-10 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg hover:bg-rose-700 transition">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <!-- FILE INPUT — name="Photo" must match controller parameter -->
+                        <input type="file"
+                               id="Photo"
+                               name="Photo"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                               class="hidden" />
+                    </div>
+
+                    <!-- PHOTO ERROR (client-side) -->
+                    <span id="photoError" class="hidden text-sm text-rose-500 mt-2 block"></span>
+
+
+                    <!-- PHOTO INFO -->
+                    <div class="mt-4 p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 flex gap-3">
+                        <i data-lucide="info" class="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm font-semibold text-blue-800 dark:text-blue-200">
+                                Photo is stored separately
+                            </p>
+                            <p class="text-xs text-blue-600 dark:text-blue-300 mt-1">
+                                The photo is saved in the website image folder and is not stored in the database.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <a asp-controller="Service"
+                   asp-action="Index"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        id="btnCreateService"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-600/20 transition">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                    Create Service
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        lucide.createIcons();
+
+        const dropZone       = document.getElementById("dropZone");
+        const fileInput      = document.getElementById("Photo");
+        const previewContainer = document.getElementById("previewContainer");
+        const uploadContent  = document.getElementById("uploadContent");
+        const imagePreview   = document.getElementById("imagePreview");
+        const removePhoto    = document.getElementById("removePhoto");
+        const photoError     = document.getElementById("photoError");
+
+        const allowedTypes   = ["image/jpeg", "image/png", "image/webp"];
+        const maxSizeMB      = 5;
+
+        // ── Click to open file picker ────────────────────────────────────────────
+        dropZone.addEventListener("click", function (e) {
+            if (e.target.closest("#removePhoto")) return;
+            fileInput.click();
+        });
+
+        // ── File selected via picker ─────────────────────────────────────────────
+        fileInput.addEventListener("change", function () {
+            if (this.files.length > 0) handleFile(this.files[0]);
+        });
+
+        // ── Drag & drop ──────────────────────────────────────────────────────────
+        dropZone.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            dropZone.classList.add("border-blue-500", "bg-blue-50");
+        });
+        dropZone.addEventListener("dragleave", function () {
+            dropZone.classList.remove("border-blue-500", "bg-blue-50");
+        });
+        dropZone.addEventListener("drop", function (e) {
+            e.preventDefault();
+            dropZone.classList.remove("border-blue-500", "bg-blue-50");
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!allowedTypes.includes(file.type)) {
+                showError("Please select a JPG, JPEG, PNG, or WEBP image.");
+                resetPhoto();
+                return;
+            }
+            if (file.size > maxSizeMB * 1024 * 1024) {
+                showError(`Image size must be less than ${maxSizeMB} MB.`);
+                resetPhoto();
+                return;
+            }
+            hideError();
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                imagePreview.src = e.target.result;
+                previewContainer.classList.remove("hidden");
+                uploadContent.classList.add("hidden");
+                lucide.createIcons();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        removePhoto.addEventListener("click", function (e) {
+            e.stopPropagation();
+            resetPhoto();
+        });
+
+        function resetPhoto() {
+            fileInput.value = "";
+            imagePreview.src = "";
+            previewContainer.classList.add("hidden");
+            uploadContent.classList.remove("hidden");
+        }
+
+        function showError(message) {
+            photoError.innerText = message;
+            photoError.classList.remove("hidden");
+        }
+
+        function hideError() {
+            photoError.classList.add("hidden");
+            photoError.innerText = "";
+        }
+
+        // ── Description character counter ────────────────────────────────────────
+        const desc  = document.getElementById("Description");
+        const count = document.getElementById("descriptionCount");
+        if (desc && count) {
+            desc.addEventListener("input", function () {
+                count.innerText = `${this.value.length} / 300`;
+            });
+        }
+    </script>
+}

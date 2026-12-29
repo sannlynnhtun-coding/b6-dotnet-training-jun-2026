@@ -1,0 +1,349 @@
+@model HotelBookingMvc.Web.ViewModels.RoomPriceIndexViewModel
+
+@{
+    ViewData["Title"] = "Room Price Management";
+}
+
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                    <i data-lucide="tag" class="w-5 h-5"></i>
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                    Room Price Management
+                </h1>
+            </div>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Configure separated nightly and hourly pricing structures, time slots, and effective dates by room type.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <a asp-action="Create" asp-route-type="Nightly"
+               class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+                New Nightly Price
+            </a>
+            <a asp-action="Create" asp-route-type="Hourly"
+               class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 hover:bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                New Hourly Price
+            </a>
+        </div>
+    </div>
+
+    <!-- Feedback Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-4 text-emerald-800 dark:text-emerald-300 text-sm flex items-center gap-3">
+            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-4 text-rose-800 dark:text-rose-300 text-sm flex items-center gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- Statistics Overview Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Pricing Setups -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Total Setups</span>
+                <span class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.TotalCount</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Total pricing schedules</p>
+        </div>
+
+        <!-- Nightly Pricing -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-indigo-600 dark:text-indigo-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Nightly Pricing</span>
+                <span class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400">
+                    <i data-lucide="moon" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.NightlyCount</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Overnight stay schedules</p>
+        </div>
+
+        <!-- Hourly Pricing -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-amber-600 dark:text-amber-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Hourly Pricing</span>
+                <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.HourlyCount</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Day-use & slot schedules</p>
+        </div>
+
+        <!-- Active Schedules -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+            <div class="flex items-center justify-between text-emerald-600 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Active Rules</span>
+                <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </span>
+            </div>
+            <div class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">@Model.ActiveCount</div>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Currently in effect</p>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
+        <form method="get" asp-action="Index" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Room Type Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Room Type
+                    </label>
+                    <select name="roomTypeId" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        <option value="">All Room Types</option>
+                        @foreach (var type in Model.RoomTypeList)
+                        {
+                            <option value="@type.Value" selected="@(type.Value == Model.FilterRoomTypeId?.ToString())">@type.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Pricing Type Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Pricing Type
+                    </label>
+                    <select name="pricingType" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        <option value="All" selected="@(Model.FilterPricingType == "All" || string.IsNullOrEmpty(Model.FilterPricingType))">All Pricing Types</option>
+                        <option value="Nightly" selected="@(Model.FilterPricingType == "Nightly")">Nightly Pricing</option>
+                        <option value="Hourly" selected="@(Model.FilterPricingType == "Hourly")">Hourly Pricing</option>
+                    </select>
+                </div>
+
+                <!-- Effective Date Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Effective Date
+                    </label>
+                    <input type="date" name="effectiveDate" value="@Model.FilterEffectiveDate"
+                           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                        Status
+                    </label>
+                    <select name="status" class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        <option value="All" selected="@(Model.FilterStatus == "All" || string.IsNullOrEmpty(Model.FilterStatus))">All Statuses</option>
+                        <option value="Active" selected="@(Model.FilterStatus == "Active")">Active</option>
+                        <option value="Inactive" selected="@(Model.FilterStatus == "Inactive")">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                <a asp-action="Index" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                    Reset Filters
+                </a>
+                <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Pricing Table -->
+    <div class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 dark:bg-slate-900/60 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                        <th class="p-4">Type</th>
+                        <th class="p-4">Price Name / Room Type</th>
+                        <th class="p-4">Effective Date</th>
+                        <th class="p-4">Base Rate</th>
+                        <th class="p-4">Time Slot & Rules</th>
+                        <th class="p-4">Status</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                    @foreach (var item in Model.Prices)
+                    {
+                        var isHourly = item.PricingType == "Hourly";
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
+                            <!-- Pricing Type Badge -->
+                            <td class="p-4 whitespace-nowrap">
+                                @if (isHourly)
+                                {
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                        Hourly
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                                        Nightly
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Price Name & Room Type -->
+                            <td class="p-4">
+                                <div class="font-semibold text-slate-900 dark:text-white">@item.PriceName</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                                    <i data-lucide="home" class="w-3 h-3 text-slate-400"></i>
+                                    @item.RoomTypeName
+                                </div>
+                            </td>
+
+                            <!-- Effective Date -->
+                            <td class="p-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                <div class="font-medium">@item.EffectiveDate.ToString("dd MMM yyyy")</div>
+                                <div class="text-xs text-slate-400">Effective from</div>
+                            </td>
+
+                            <!-- Base Rate -->
+                            <td class="p-4 whitespace-nowrap">
+                                @if (isHourly)
+                                {
+                                    @if (item.HourlyRate.HasValue && item.HourlyRate.Value > 0)
+                                    {
+                                        <div class="font-bold text-amber-600 dark:text-amber-400">@item.HourlyRate.Value.ToString("N0") MMK</div>
+                                        <div class="text-xs text-slate-400">per billable hour</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-slate-400 italic">By Time Slot</span>
+                                    }
+                                }
+                                else
+                                {
+                                    @if (item.NightlyRate.HasValue && item.NightlyRate.Value > 0)
+                                    {
+                                        <div class="font-bold text-indigo-600 dark:text-indigo-400">@item.NightlyRate.Value.ToString("N0") MMK</div>
+                                        <div class="text-xs text-slate-400">per billable night</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-slate-400 italic">—</span>
+                                    }
+                                }
+                            </td>
+
+                            <!-- Time Slots & Rules -->
+                            <td class="p-4">
+                                @if (!isHourly)
+                                {
+                                    <div class="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                                        <span>In: <strong>@(item.CheckInTime?.ToString("HH:mm") ?? "14:00")</strong></span>
+                                        <span class="text-slate-300 dark:text-slate-600">•</span>
+                                        <span>Out: <strong>@(item.CheckOutTime?.ToString("HH:mm") ?? "12:00")</strong></span>
+                                    </div>
+                                    @if (item.SlotCount > 1)
+                                    {
+                                        <div class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">
+                                            +@item.SlotCount configured slots
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-xs text-slate-600 dark:text-slate-300">
+                                        <span class="font-semibold text-slate-800 dark:text-slate-200">@item.SlotCount</span> time slots configured
+                                    </div>
+                                    @if (item.SlotSummaries.Any())
+                                    {
+                                        <div class="text-xs text-slate-400 truncate max-w-xs mt-0.5">
+                                            @string.Join(", ", item.SlotSummaries.Take(2))@(item.SlotSummaries.Count > 2 ? "..." : "")
+                                        </div>
+                                    }
+                                }
+
+                                <a asp-controller="RoomPriceDetail" asp-action="Index" asp-route-priceId="@item.RoomPriceId"
+                                   class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mt-1">
+                                    <i data-lucide="clock" class="w-3 h-3"></i>
+                                    Manage Slots (@item.SlotCount)
+                                </a>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="p-4 whitespace-nowrap">
+                                @if (item.Status)
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="whitespace-nowrap p-4 text-right">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a asp-action="Edit" asp-route-id="@item.RoomPriceId"
+                                       class="px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 dark:hover:text-white text-xs font-medium transition inline-flex items-center gap-1">
+                                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                        Edit
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.RoomPriceId"
+                                       class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white text-xs font-medium transition inline-flex items-center gap-1">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!Model.Prices.Any())
+        {
+            <div class="py-12 px-6 text-center space-y-3">
+                <div class="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
+                    <i data-lucide="tag" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800 dark:text-slate-200">No room price schedules found</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                    Try adjusting your filters or create a new pricing configuration for Nightly or Hourly bookings.
+                </p>
+                <div class="flex items-center justify-center gap-3 pt-2">
+                    <a asp-action="Create" asp-route-type="Nightly" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition">
+                        <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                        New Nightly Setup
+                    </a>
+                    <a asp-action="Create" asp-route-type="Hourly" class="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 transition">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        New Hourly Setup
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

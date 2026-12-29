@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<!-- Tell NuGet restore to skip workload detection on this class library.
+         Required because .NET workload manifests are not installed on this machine
+         and the _GenerateRestoreProjectPathWalk target fails silently without this. -->
+		<_SkipRestoreWorkloads>true</_SkipRestoreWorkloads>
+		<DisableImplicitAspNetCoreAnalyzers>true</DisableImplicitAspNetCoreAnalyzers>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Hotelbooking.Database\Hotelbooking.Database.csproj" />
+	</ItemGroup>
+
+</Project>

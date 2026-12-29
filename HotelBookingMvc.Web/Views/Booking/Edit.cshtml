@@ -1,0 +1,958 @@
+@model HotelBookingMvc.Web.ViewModels.BookingCreateViewModel
+
+@{
+    ViewData["Title"] = $"Edit Booking #{Model.BookingNo}";
+}
+
+<div class="w-full">
+
+    <!-- Header -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-7">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-2">
+                <a asp-action="Index" class="hover:text-slate-700 dark:hover:text-slate-200">
+                    Bookings
+                </a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <a asp-action="Details" asp-route-id="@Model.BookingId" class="hover:text-slate-700 dark:hover:text-slate-200">
+                    #@Model.BookingNo
+                </a>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <span class="text-slate-700 dark:text-slate-200">Edit</span>
+            </div>
+
+            <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Edit Reservation #@Model.BookingNo
+            </h1>
+
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Modify reservation details, services, unit prices, or stay adjustments.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a asp-action="Details" asp-route-id="@Model.BookingId"
+               class="inline-flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back to Details
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" id="bookingForm" class="space-y-6">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="BookingId" />
+        <input type="hidden" asp-for="BookingNo" />
+        <input type="hidden" asp-for="BookingSource" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="ModelOnly"
+                 class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-sm">
+            </div>
+        }
+
+        <!-- 1. Guest Information -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Guest Information</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Select active hotel guest or walk-in customer</p>
+                    </div>
+                </div>
+
+                <a asp-controller="Customer" asp-action="Create" target="_blank"
+                   class="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                    New Customer
+                </a>
+            </div>
+
+            <div>
+                <label asp-for="CustomerId" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    Customer / Guest <span class="text-rose-500">*</span>
+                </label>
+                <select asp-for="CustomerId"
+                        asp-items="Model.Customers"
+                        id="CustomerId"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition font-medium">
+                    <option value="">-- Select Customer --</option>
+                </select>
+                <span asp-validation-for="CustomerId" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+            </div>
+        </section>
+
+        <!-- 2. Stay & Pricing Mode -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-violet-50 dark:bg-violet-900/30 flex items-center justify-center">
+                    <i data-lucide="calendar" class="w-5 h-5 text-violet-600 dark:text-violet-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Stay Dates &amp; Pricing Mode</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Choose stay schedule and pricing calculation type</p>
+                </div>
+            </div>
+
+            <!-- Pricing Mode -->
+            <div class="mb-5">
+                <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    Pricing Mode <span class="text-rose-500">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label class="relative flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 cursor-pointer hover:border-blue-500 dark:hover:border-blue-500 transition">
+                        <input type="radio" id="modeNightly" name="PricingMode" value="Nightly"
+                               checked="@(Model.PricingMode == "Nightly")"
+                               class="h-4 w-4 accent-blue-600" />
+                        <div>
+                            <span class="block text-sm font-bold text-slate-900 dark:text-white">Nightly Pricing</span>
+                            <span class="block text-xs text-slate-500 dark:text-slate-400">Standard rate per night (configured in Room Pricing)</span>
+                        </div>
+                    </label>
+
+                    <label class="relative flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 cursor-pointer hover:border-blue-500 dark:hover:border-blue-500 transition">
+                        <input type="radio" id="modeHourly" name="PricingMode" value="Hourly"
+                               checked="@(Model.PricingMode == "Hourly")"
+                               class="h-4 w-4 accent-blue-600" />
+                        <div>
+                            <span class="block text-sm font-bold text-slate-900 dark:text-white">Hourly Pricing</span>
+                            <span class="block text-xs text-slate-500 dark:text-slate-400">Short stay billed per hour (rounded up to whole hour)</span>
+                        </div>
+                    </label>
+                </div>
+                <span asp-validation-for="PricingMode" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+            </div>
+
+            <!-- Date / Time Pickers -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label asp-for="CheckInDateTime" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        Check-in Date &amp; Time <span class="text-rose-500">*</span>
+                    </label>
+                    <input asp-for="CheckInDateTime"
+                           type="datetime-local"
+                           id="CheckInDateTime"
+                           asp-format="{0:yyyy-MM-ddTHH:mm}"
+                           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                    <span asp-validation-for="CheckInDateTime" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CheckOutDateTime" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        Check-out Date &amp; Time <span class="text-rose-500">*</span>
+                    </label>
+                    <input asp-for="CheckOutDateTime"
+                           type="datetime-local"
+                           id="CheckOutDateTime"
+                           asp-format="{0:yyyy-MM-ddTHH:mm}"
+                           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                    <span asp-validation-for="CheckOutDateTime" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+                </div>
+            </div>
+
+            <p id="durationDisplay" class="mt-3 text-xs text-blue-600 dark:text-blue-400 font-semibold"></p>
+        </section>
+
+        <!-- 3. Room Selection & Configured Pricing -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center">
+                    <i data-lucide="bed-double" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Room Selection &amp; Configured Pricing</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Available rooms and effective rates loaded from Room Pricing setup</p>
+                </div>
+            </div>
+
+            <div>
+                <label asp-for="RoomId" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    Room <span class="text-rose-500">*</span>
+                </label>
+                <select asp-for="RoomId"
+                        asp-items="Model.Rooms"
+                        id="RoomId"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition font-medium">
+                    <option value="">-- Select Room --</option>
+                </select>
+                <span asp-validation-for="RoomId" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Effective Nightly Rate</p>
+                    <p id="nightlyRateDisplay" class="text-lg font-bold text-slate-900 dark:text-white mt-1">—</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Effective Hourly Rate</p>
+                    <p id="hourlyRateDisplay" class="text-lg font-bold text-slate-900 dark:text-white mt-1">—</p>
+                </div>
+            </div>
+            <p id="pricingStatusMessage" class="mt-2 text-xs text-slate-500 dark:text-slate-400 font-medium"></p>
+        </section>
+
+        <!-- 4. Extra Bed (Optional) -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
+                    <i data-lucide="bed" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Extra Bed Setup</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Rate configured in Extra Bed Pricing by room type</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label asp-for="ExtraBedQty" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        Extra Bed Quantity
+                    </label>
+                    <input asp-for="ExtraBedQty"
+                           type="number"
+                           min="0"
+                           step="1"
+                           id="ExtraBedQty"
+                           class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition" />
+                    <span asp-validation-for="ExtraBedQty" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                        Applicable Extra Bed Rate
+                    </label>
+                    <div id="extraBedPriceDisplay"
+                         class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white font-semibold">
+                        —
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Early Check-In & Late Check-Out Adjustments (Task 2) -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center">
+                    <i data-lucide="clock" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Early Check-In &amp; Late Check-Out Adjustments</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Manually select early/late dates, time slots, and agree charges</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- EARLY CHECK-IN -->
+                <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-800 dark:text-white text-sm">
+                            <input asp-for="HasEarlyCheckIn" type="checkbox" id="HasEarlyCheckIn" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+                            <span>Enable Early Check-In</span>
+                        </label>
+                        <span class="text-xs font-medium text-slate-400">Standard Check-In: 14:00</span>
+                    </div>
+
+                    <div id="earlyCheckInPanel" class="@(Model.HasEarlyCheckIn ? "" : "hidden") space-y-4 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Agreed Early Check-in Date &amp; Time
+                            </label>
+                            <input asp-for="ActualCheckInDateTime"
+                                   type="datetime-local"
+                                   id="ActualCheckInDateTime"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                   class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2.5 text-slate-800 dark:text-white" />
+                            <p id="earlyDurationText" class="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-medium"></p>
+                            <input asp-for="EarlyCheckInMinutes" type="hidden" id="EarlyCheckInMinutes" />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Early Check-in Charge (MMK)
+                            </label>
+                            <input asp-for="EarlyCheckInCharge"
+                                   type="number"
+                                   min="0"
+                                   step="100"
+                                   id="EarlyCheckInCharge"
+                                   class="adjustment-charge w-full text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2.5 font-bold text-slate-800 dark:text-white" />
+                            <span asp-validation-for="EarlyCheckInCharge" class="text-xs text-rose-500 mt-1 block"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Reason / Remarks
+                            </label>
+                            <input asp-for="EarlyCheckInRemarks"
+                                   type="text"
+                                   placeholder="e.g. Early morning flight arrival"
+                                   class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2.5 text-slate-800 dark:text-white" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LATE CHECK-OUT -->
+                <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-800 dark:text-white text-sm">
+                            <input asp-for="HasLateCheckOut" type="checkbox" id="HasLateCheckOut" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+                            <span>Enable Late Check-Out</span>
+                        </label>
+                        <span class="text-xs font-medium text-slate-400">Standard Check-Out: 12:00</span>
+                    </div>
+
+                    <div id="lateCheckOutPanel" class="@(Model.HasLateCheckOut ? "" : "hidden") space-y-4 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Agreed Late Check-out Date &amp; Time
+                            </label>
+                            <input asp-for="ActualCheckOutDateTime"
+                                   type="datetime-local"
+                                   id="ActualCheckOutDateTime"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                   class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2.5 text-slate-800 dark:text-white" />
+                            <p id="lateDurationText" class="text-[11px] text-blue-600 dark:text-blue-400 mt-1 font-medium"></p>
+                            <input asp-for="LateCheckOutMinutes" type="hidden" id="LateCheckOutMinutes" />
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Late Check-out Charge (MMK)
+                            </label>
+                            <input asp-for="LateCheckOutCharge"
+                                   type="number"
+                                   min="0"
+                                   step="100"
+                                   id="LateCheckOutCharge"
+                                   class="adjustment-charge w-full text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2.5 font-bold text-slate-800 dark:text-white" />
+                            <span asp-validation-for="LateCheckOutCharge" class="text-xs text-rose-500 mt-1 block"></span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                Reason / Remarks
+                            </label>
+                            <input asp-for="LateCheckOutRemarks"
+                                   type="text"
+                                   placeholder="e.g. Late evening flight departure"
+                                   class="w-full text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2.5 text-slate-800 dark:text-white" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Dynamic Additional Services Panel (Task 1) -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-700 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center">
+                        <i data-lucide="concierge-bell" class="w-5 h-5 text-rose-600 dark:text-rose-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Additional Services</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Add services with custom entered unit prices per booking</p>
+                    </div>
+                </div>
+
+                <button type="button" id="btnAddServiceRow"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 font-semibold text-sm transition shadow-sm cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Add Service
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm" id="servicesTable">
+                    <thead class="text-xs uppercase text-slate-400 border-b border-slate-100 dark:border-slate-700">
+                        <tr>
+                            <th class="py-3 pr-3 min-w-[200px]">Service Selection / Name</th>
+                            <th class="py-3 pr-3 w-28">Quantity</th>
+                            <th class="py-3 pr-3 w-36">Unit Price (MMK)</th>
+                            <th class="py-3 pr-3 w-48">Description / Notes</th>
+                            <th class="py-3 pr-3 text-right w-32">Subtotal</th>
+                            <th class="py-3 text-center w-12">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                        <!-- Populated dynamically via JS or existing model items -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noServicesNotice" class="py-8 text-center text-slate-400 dark:text-slate-500 text-sm">
+                No additional services added. Click <strong>Add Service</strong> above to include amenities, dining, or transfers.
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center text-sm">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Services Subtotal:</span>
+                <span id="servicesPanelSubtotal" class="font-bold text-slate-900 dark:text-white">0.00 MMK</span>
+            </div>
+        </section>
+
+        <!-- 7. Booking Summary -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <div class="flex items-center gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center">
+                    <i data-lucide="receipt" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Estimated Summary Breakdown</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Live breakdown with room rates, extra bed, adjustments, and services</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between">
+                    <span id="unitsLabel" class="text-slate-500 dark:text-slate-400">Billable Units</span>
+                    <span id="unitsDisplay" class="font-semibold text-slate-800 dark:text-slate-200">—</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Applied Room Rate</span>
+                    <span id="rateDisplay" class="font-semibold text-slate-800 dark:text-slate-200">—</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Room Subtotal</span>
+                    <span id="roomTotalDisplay" class="font-semibold text-slate-800 dark:text-slate-200">0.00 MMK</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Extra Bed Subtotal</span>
+                    <span id="extraBedTotalDisplay" class="font-semibold text-slate-800 dark:text-slate-200">0.00 MMK</span>
+                </div>
+                <div class="flex justify-between text-indigo-600 dark:text-indigo-400">
+                    <span>Early Check-In Fee</span>
+                    <span id="earlyCheckInDisplay" class="font-semibold">0.00 MMK</span>
+                </div>
+                <div class="flex justify-between text-indigo-600 dark:text-indigo-400">
+                    <span>Late Check-Out Fee</span>
+                    <span id="lateCheckOutDisplay" class="font-semibold">0.00 MMK</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-500 dark:text-slate-400">Additional Services Subtotal</span>
+                    <span id="servicesTotalDisplay" class="font-semibold text-slate-800 dark:text-slate-200">0.00 MMK</span>
+                </div>
+                <div class="flex justify-between border-t border-slate-100 dark:border-slate-700 pt-4 text-base font-bold text-slate-900 dark:text-white">
+                    <span>Grand Total</span>
+                    <span id="totalDisplay" class="text-2xl text-blue-600 dark:text-blue-400">0.00 MMK</span>
+                </div>
+            </div>
+
+            <!-- Hidden Fields for authoritative backend validation -->
+            <input type="hidden" asp-for="RoomRate" id="RoomRate" />
+            <input type="hidden" asp-for="BillableUnits" id="BillableUnits" />
+            <input type="hidden" asp-for="Amount" id="Amount" />
+        </section>
+
+        <!-- 8. Remarks -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-7">
+            <label asp-for="Remarks" class="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Remarks / Special Requests
+            </label>
+            <textarea asp-for="Remarks" rows="3"
+                      class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-slate-800 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition"
+                      placeholder="Optional notes, guest preferences, or special requests"></textarea>
+            <span asp-validation-for="Remarks" class="text-xs text-rose-500 mt-1 block font-medium"></span>
+        </section>
+
+        <!-- ACTION BUTTONS -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <a asp-action="Details" asp-route-id="@Model.BookingId"
+               class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                Cancel
+            </a>
+            <button type="submit" id="btnSubmitBooking"
+                    class="px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-600/20 transition cursor-pointer">
+                Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Master services data from server for dropdown & quick fill
+        const masterServices = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.AvailableServices.Select(s => new {
+                id = s.ServiceId,
+                name = s.ServiceName,
+                price = s.Price
+            })
+        ));
+
+        // Initial existing services from model (loaded with saved prices)
+        const initialServices = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.Services.Select(s => new {
+                serviceId = s.ServiceId ?? 0,
+                customName = s.CustomServiceName ?? s.ServiceName ?? "",
+                price = s.UnitPrice,
+                qty = s.Qty,
+                notes = s.Notes ?? ""
+            })
+        ));
+
+        let currentRoomRate = 0;
+        let currentBillableUnits = 0;
+        let currentRoomTotal = 0;
+        let currentExtraBedRate = 0;
+        let currentExtraBedTotal = 0;
+        let serviceRowIndex = 0;
+
+        function money(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function getCheckIn() {
+            return document.getElementById("CheckInDateTime")?.value || "";
+        }
+
+        function getCheckOut() {
+            return document.getElementById("CheckOutDateTime")?.value || "";
+        }
+
+        function getPricingMode() {
+            const checked = document.querySelector('input[name="PricingMode"]:checked');
+            return checked ? checked.value : "Nightly";
+        }
+
+        function validDates() {
+            const inVal = getCheckIn();
+            const outVal = getCheckOut();
+            if (!inVal || !outVal) return false;
+            return new Date(outVal) > new Date(inVal);
+        }
+
+        // Live server pricing calculation
+        async function fetchServerPricing() {
+            const roomId = document.getElementById("RoomId")?.value;
+            const inVal = getCheckIn();
+            const outVal = getCheckOut();
+            const mode = getPricingMode();
+            const bedQty = Number(document.getElementById("ExtraBedQty")?.value || 0);
+
+            const nightlyDisplay = document.getElementById("nightlyRateDisplay");
+            const hourlyDisplay = document.getElementById("hourlyRateDisplay");
+            const bedDisplay = document.getElementById("extraBedPriceDisplay");
+            const statusMsg = document.getElementById("pricingStatusMessage");
+
+            if (!roomId || !validDates()) {
+                currentRoomRate = 0;
+                currentBillableUnits = 0;
+                currentRoomTotal = 0;
+                currentExtraBedRate = 0;
+                currentExtraBedTotal = 0;
+                if (statusMsg) statusMsg.textContent = "";
+                recalcTotals();
+                return;
+            }
+
+            try {
+                const url = `/Booking/GetRoomPricingBreakdown?roomId=${encodeURIComponent(roomId)}&checkIn=${encodeURIComponent(inVal)}&checkOut=${encodeURIComponent(outVal)}&pricingMode=${encodeURIComponent(mode)}&extraBedQty=${bedQty}`;
+                const resp = await fetch(url);
+                const data = await resp.json();
+
+                if (data.success) {
+                    currentRoomRate = Number(data.rate) || 0;
+                    currentBillableUnits = Number(data.billableUnits) || 0;
+                    currentRoomTotal = Number(data.roomTotal) || 0;
+                    currentExtraBedRate = Number(data.extraBedRate) || 0;
+                    currentExtraBedTotal = Number(data.extraBedTotal) || 0;
+
+                    if (nightlyDisplay) {
+                        nightlyDisplay.textContent = mode === "Nightly"
+                            ? money(currentRoomRate) + " MMK / night"
+                            : "—";
+                    }
+
+                    if (hourlyDisplay) {
+                        hourlyDisplay.textContent = mode === "Hourly"
+                            ? money(currentRoomRate) + " MMK / hr"
+                            : "—";
+                    }
+
+                    if (bedDisplay) {
+                        bedDisplay.textContent = currentExtraBedRate > 0
+                            ? money(currentExtraBedRate) + " MMK / unit"
+                            : "No charge / Not configured";
+                    }
+
+                    if (statusMsg) {
+                        statusMsg.textContent = `✓ Active ${mode} pricing applied.`;
+                        statusMsg.className = "mt-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium";
+                    }
+                } else {
+                    currentRoomRate = 0;
+                    currentBillableUnits = 0;
+                    currentRoomTotal = 0;
+                    if (statusMsg) {
+                        statusMsg.textContent = `⚠ ${data.errorMessage || "No pricing available for selected dates."}`;
+                        statusMsg.className = "mt-2 text-xs text-rose-600 dark:text-rose-400 font-medium";
+                    }
+                }
+            } catch (err) {
+                console.error("Pricing fetch error:", err);
+            }
+
+            recalcTotals();
+        }
+
+        // Grand total recalculation including Services & Adjustments
+        function recalcTotals() {
+            const mode = getPricingMode();
+            const label = mode === "Hourly" ? "Billable Hours" : "Billable Nights";
+
+            const unitsLabel = document.getElementById("unitsLabel");
+            if (unitsLabel) unitsLabel.textContent = label;
+
+            // Early check-in fee
+            const hasEarly = document.getElementById("HasEarlyCheckIn")?.checked;
+            const earlyFee = hasEarly ? Math.max(0, Number(document.getElementById("EarlyCheckInCharge")?.value || 0)) : 0;
+
+            // Late check-out fee
+            const hasLate = document.getElementById("HasLateCheckOut")?.checked;
+            const lateFee = hasLate ? Math.max(0, Number(document.getElementById("LateCheckOutCharge")?.value || 0)) : 0;
+
+            // Services subtotal
+            let serviceTotal = 0;
+            document.querySelectorAll(".service-row").forEach(row => {
+                const qtyInput = row.querySelector(".service-qty");
+                const priceInput = row.querySelector(".service-price");
+                const qty = Math.max(0, Number(qtyInput?.value || 0));
+                const price = Math.max(0, Number(priceInput?.value || 0));
+                const lineSubtotal = qty * price;
+                const subDisplay = row.querySelector(".service-line-subtotal");
+                if (subDisplay) subDisplay.textContent = money(lineSubtotal) + " MMK";
+                serviceTotal += lineSubtotal;
+            });
+
+            const grandTotal = currentRoomTotal + currentExtraBedTotal + earlyFee + lateFee + serviceTotal;
+
+            // Update UI elements
+            const unitsDisplay = document.getElementById("unitsDisplay");
+            if (unitsDisplay) unitsDisplay.textContent = currentBillableUnits > 0 ? `${currentBillableUnits} ${label.toLowerCase()}` : "—";
+
+            const rateDisplay = document.getElementById("rateDisplay");
+            if (rateDisplay) rateDisplay.textContent = currentRoomRate > 0 ? money(currentRoomRate) + " MMK" : "—";
+
+            const roomTotalDisplay = document.getElementById("roomTotalDisplay");
+            if (roomTotalDisplay) roomTotalDisplay.textContent = money(currentRoomTotal) + " MMK";
+
+            const extraBedTotalDisplay = document.getElementById("extraBedTotalDisplay");
+            if (extraBedTotalDisplay) extraBedTotalDisplay.textContent = money(currentExtraBedTotal) + " MMK";
+
+            const earlyDisplay = document.getElementById("earlyCheckInDisplay");
+            if (earlyDisplay) earlyDisplay.textContent = money(earlyFee) + " MMK";
+
+            const lateDisplay = document.getElementById("lateCheckOutDisplay");
+            if (lateDisplay) lateDisplay.textContent = money(lateFee) + " MMK";
+
+            const servicesDisplay = document.getElementById("servicesTotalDisplay");
+            if (servicesDisplay) servicesDisplay.textContent = money(serviceTotal) + " MMK";
+
+            const servicesPanelSubtotal = document.getElementById("servicesPanelSubtotal");
+            if (servicesPanelSubtotal) servicesPanelSubtotal.textContent = money(serviceTotal) + " MMK";
+
+            const totalDisplay = document.getElementById("totalDisplay");
+            if (totalDisplay) totalDisplay.textContent = money(grandTotal) + " MMK";
+
+            // Hidden form inputs for submission
+            const roomRateField = document.getElementById("RoomRate");
+            if (roomRateField) roomRateField.value = currentRoomRate;
+
+            const billableUnitsField = document.getElementById("BillableUnits");
+            if (billableUnitsField) billableUnitsField.value = currentBillableUnits;
+
+            const amountField = document.getElementById("Amount");
+            if (amountField) amountField.value = grandTotal;
+
+            // Duration display
+            const durationDisplay = document.getElementById("durationDisplay");
+            if (durationDisplay) {
+                if (validDates()) {
+                    const diff = new Date(getCheckOut()) - new Date(getCheckIn());
+                    const hours = Math.floor(diff / 3600000);
+                    const minutes = Math.floor((diff % 3600000) / 60000);
+                    durationDisplay.textContent = `Stay Duration: ${hours}h ${minutes}m (${currentBillableUnits} ${label.toLowerCase()})`;
+                } else {
+                    durationDisplay.textContent = "";
+                }
+            }
+        }
+
+        // Dynamic Additional Services Rows (Task 1)
+        function addServiceRow(serviceId = 0, customName = "", price = 0, qty = 1, notes = "") {
+            const tbody = document.getElementById("servicesTableBody");
+            const notice = document.getElementById("noServicesNotice");
+            if (notice) notice.classList.add("hidden");
+
+            const tr = document.createElement("tr");
+            tr.className = "service-row hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition";
+            tr.dataset.index = serviceRowIndex;
+
+            let optionsHtml = '<option value="">-- Custom Service --</option>';
+            masterServices.forEach(s => {
+                const selected = (s.id === serviceId) ? "selected" : "";
+                optionsHtml += `<option value="${s.id}" data-name="${s.name}" data-price="${s.price}" ${selected}>${s.name} (${money(s.price)} MMK)</option>`;
+            });
+
+            tr.innerHTML = `
+                <td class="py-3 pr-3">
+                    <div class="space-y-1.5">
+                        <select class="service-select w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-2 text-xs text-slate-800 dark:text-white outline-none">
+                            ${optionsHtml}
+                        </select>
+                        <input type="text" name="Services[${serviceRowIndex}].CustomServiceName" value="${customName}" placeholder="Service Name"
+                               class="service-name-input w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 p-2 text-xs text-slate-800 dark:text-white outline-none font-medium" required />
+                        <input type="hidden" name="Services[${serviceRowIndex}].ServiceId" value="${serviceId}" class="service-id-hidden" />
+                    </div>
+                </td>
+                <td class="py-3 pr-3 align-top">
+                    <input type="number" min="1" step="1" name="Services[${serviceRowIndex}].Qty" value="${qty}"
+                           class="service-qty w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-2 text-xs text-slate-800 dark:text-white outline-none font-semibold" required />
+                </td>
+                <td class="py-3 pr-3 align-top">
+                    <input type="number" min="0" step="100" name="Services[${serviceRowIndex}].UnitPrice" value="${price}"
+                           class="service-price w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-semibold text-slate-800 dark:text-white outline-none" required />
+                </td>
+                <td class="py-3 pr-3 align-top">
+                    <input type="text" name="Services[${serviceRowIndex}].Notes" value="${notes}" placeholder="Optional notes"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-2 text-xs text-slate-800 dark:text-white outline-none" />
+                </td>
+                <td class="service-line-subtotal py-3 pr-3 text-right align-top font-bold text-slate-800 dark:text-slate-200 text-xs pt-4">
+                    ${money(price * qty)} MMK
+                </td>
+                <td class="py-3 text-center align-top pt-3">
+                    <button type="button" class="btn-remove-row text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/40 transition cursor-pointer" title="Remove row">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+            serviceRowIndex++;
+
+            if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+                lucide.createIcons();
+            }
+
+            // Hook row events
+            const select = tr.querySelector(".service-select");
+            const nameInput = tr.querySelector(".service-name-input");
+            const priceInput = tr.querySelector(".service-price");
+            const idHidden = tr.querySelector(".service-id-hidden");
+
+            select.addEventListener("change", function() {
+                const selectedOpt = select.options[select.selectedIndex];
+                const optId = select.value ? Number(select.value) : 0;
+                idHidden.value = optId;
+
+                if (optId > 0) {
+                    nameInput.value = selectedOpt.dataset.name || "";
+                    priceInput.value = selectedOpt.dataset.price || 0;
+                }
+                recalcTotals();
+            });
+
+            tr.querySelector(".service-qty").addEventListener("input", recalcTotals);
+            priceInput.addEventListener("input", recalcTotals);
+
+            tr.querySelector(".btn-remove-row").addEventListener("click", function() {
+                tr.remove();
+                if (tbody.children.length === 0 && notice) {
+                    notice.classList.remove("hidden");
+                }
+                reindexServices();
+                recalcTotals();
+            });
+
+            recalcTotals();
+        }
+
+        function reindexServices() {
+            const rows = document.querySelectorAll("#servicesTableBody tr");
+            rows.forEach((row, idx) => {
+                row.querySelectorAll("[name^='Services[']").forEach(input => {
+                    const name = input.getAttribute("name");
+                    input.setAttribute("name", name.replace(/Services\[\d+\]/, `Services[${idx}]`));
+                });
+            });
+            serviceRowIndex = rows.length;
+        }
+
+        // Early Check-In & Late Check-Out Toggle and Duration Calculation (Task 2)
+        function setupAdjustments() {
+            const earlyCheck = document.getElementById("HasEarlyCheckIn");
+            const earlyPanel = document.getElementById("earlyCheckInPanel");
+            const earlyIn = document.getElementById("ActualCheckInDateTime");
+            const earlyDuration = document.getElementById("earlyDurationText");
+            const earlyMinsHidden = document.getElementById("EarlyCheckInMinutes");
+
+            const lateCheck = document.getElementById("HasLateCheckOut");
+            const latePanel = document.getElementById("lateCheckOutPanel");
+            const lateOut = document.getElementById("ActualCheckOutDateTime");
+            const lateDuration = document.getElementById("lateDurationText");
+            const lateMinsHidden = document.getElementById("LateCheckOutMinutes");
+
+            function calcEarlyDuration() {
+                if (!earlyIn?.value || !getCheckIn()) return;
+                const req = new Date(earlyIn.value);
+                const std = new Date(getCheckIn());
+                const diffMins = Math.round((std - req) / 60000);
+                if (diffMins > 0) {
+                    const hrs = Math.floor(diffMins / 60);
+                    const mins = diffMins % 60;
+                    if (earlyDuration) earlyDuration.textContent = `Arriving ${hrs}h ${mins}m earlier than standard check-in.`;
+                    if (earlyMinsHidden) earlyMinsHidden.value = diffMins;
+                } else {
+                    if (earlyDuration) earlyDuration.textContent = "Actual time is at or after standard check-in.";
+                    if (earlyMinsHidden) earlyMinsHidden.value = 0;
+                }
+            }
+
+            function calcLateDuration() {
+                if (!lateOut?.value || !getCheckOut()) return;
+                const req = new Date(lateOut.value);
+                const std = new Date(getCheckOut());
+                const diffMins = Math.round((req - std) / 60000);
+                if (diffMins > 0) {
+                    const hrs = Math.floor(diffMins / 60);
+                    const mins = diffMins % 60;
+                    if (lateDuration) lateDuration.textContent = `Departing ${hrs}h ${mins}m later than standard check-out.`;
+                    if (lateMinsHidden) lateMinsHidden.value = diffMins;
+                } else {
+                    if (lateDuration) lateDuration.textContent = "Actual time is at or before standard check-out.";
+                    if (lateMinsHidden) lateMinsHidden.value = 0;
+                }
+            }
+
+            earlyCheck?.addEventListener("change", function() {
+                if (this.checked) {
+                    earlyPanel?.classList.remove("hidden");
+                    if (!earlyIn.value && getCheckIn()) {
+                        const inDate = new Date(getCheckIn());
+                        inDate.setHours(inDate.getHours() - 3);
+                        const localIso = new Date(inDate.getTime() - inDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                        earlyIn.value = localIso;
+                    }
+                    calcEarlyDuration();
+                } else {
+                    earlyPanel?.classList.add("hidden");
+                    const chargeInput = document.getElementById("EarlyCheckInCharge");
+                    if (chargeInput) chargeInput.value = "0";
+                }
+                recalcTotals();
+            });
+
+            lateCheck?.addEventListener("change", function() {
+                if (this.checked) {
+                    latePanel?.classList.remove("hidden");
+                    if (!lateOut.value && getCheckOut()) {
+                        const outDate = new Date(getCheckOut());
+                        outDate.setHours(outDate.getHours() + 3);
+                        const localIso = new Date(outDate.getTime() - outDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                        lateOut.value = localIso;
+                    }
+                    calcLateDuration();
+                } else {
+                    latePanel?.classList.add("hidden");
+                    const chargeInput = document.getElementById("LateCheckOutCharge");
+                    if (chargeInput) chargeInput.value = "0";
+                }
+                recalcTotals();
+            });
+
+            earlyIn?.addEventListener("input", function() {
+                calcEarlyDuration();
+                recalcTotals();
+            });
+
+            lateOut?.addEventListener("input", function() {
+                calcLateDuration();
+                recalcTotals();
+            });
+
+            document.querySelectorAll(".adjustment-charge").forEach(input => {
+                input.addEventListener("input", recalcTotals);
+            });
+
+            calcEarlyDuration();
+            calcLateDuration();
+        }
+
+        // Room availability dynamic reload
+        async function reloadAvailableRooms() {
+            const inVal = getCheckIn();
+            const outVal = getCheckOut();
+            const roomSelect = document.getElementById("RoomId");
+            if (!roomSelect || !validDates()) return;
+
+            const currentRoomId = roomSelect.value;
+            try {
+                const resp = await fetch(`/Booking/GetAvailableRooms?checkIn=${encodeURIComponent(inVal)}&checkOut=${encodeURIComponent(outVal)}`);
+                const rooms = await resp.json();
+
+                roomSelect.innerHTML = '<option value="">-- Select Room --</option>';
+                rooms.forEach(r => {
+                    const opt = document.createElement("option");
+                    opt.value = r.id;
+                    opt.textContent = `Room ${r.roomNumber} - ${r.floor} (${r.roomType})`;
+                    if (r.id.toString() === currentRoomId) opt.selected = true;
+                    roomSelect.appendChild(opt);
+                });
+            } catch (err) {
+                console.error("Failed to load rooms:", err);
+            }
+        }
+
+        // Prevent double submit
+        document.getElementById("bookingForm")?.addEventListener("submit", function(e) {
+            const btn = document.getElementById("btnSubmitBooking");
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="inline-flex items-center gap-2"><svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Saving Changes...</span>`;
+            }
+        });
+
+        // Initialization
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById("btnAddServiceRow")?.addEventListener("click", () => {
+                addServiceRow();
+            });
+
+            document.getElementById("RoomId")?.addEventListener("change", fetchServerPricing);
+            document.getElementById("ExtraBedQty")?.addEventListener("input", fetchServerPricing);
+
+            document.querySelectorAll('input[name="PricingMode"]').forEach(r => {
+                r.addEventListener("change", fetchServerPricing);
+            });
+
+            document.getElementById("CheckInDateTime")?.addEventListener("change", async function() {
+                await reloadAvailableRooms();
+                await fetchServerPricing();
+            });
+
+            document.getElementById("CheckOutDateTime")?.addEventListener("change", async function() {
+                await reloadAvailableRooms();
+                await fetchServerPricing();
+            });
+
+            setupAdjustments();
+
+            // Populate existing saved services into the table
+            if (Array.isArray(initialServices) && initialServices.length > 0) {
+                initialServices.forEach(s => {
+                    addServiceRow(s.serviceId, s.customName, s.price, s.qty, s.notes);
+                });
+            }
+
+            fetchServerPricing();
+        });
+    </script>
+}
+

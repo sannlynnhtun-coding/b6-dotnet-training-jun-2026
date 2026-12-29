@@ -1,0 +1,399 @@
+/**
+ * KS7 Hotel Booking Management System
+ * Premium Glassmorphism Confirmation Modal Styles
+ * Compatible with Light and Dark Modes
+ */
+
+/* ==========================================================================
+   CSS Variables & Design Tokens
+   ========================================================================== */
+:root {
+    --ks-modal-overlay-bg: rgba(15, 23, 42, 0.48);
+    --ks-modal-overlay-blur: 8px;
+    
+    /* Frosted Glass Card (Light Mode) */
+    --ks-glass-bg: rgba(255, 255, 255, 0.82);
+    --ks-glass-border: rgba(255, 255, 255, 0.75);
+    --ks-glass-border-outer: rgba(226, 232, 240, 0.85);
+    --ks-glass-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.18),
+                       0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+                       0 10px 15px -3px rgba(0, 0, 0, 0.04);
+    
+    /* Typography */
+    --ks-modal-title-color: #0f172a;
+    --ks-modal-desc-color: #64748b;
+    
+    /* Icon Glass Accent */
+    --ks-icon-bg-from: rgba(59, 130, 246, 0.12);
+    --ks-icon-bg-to: rgba(99, 102, 241, 0.20);
+    --ks-icon-border: rgba(147, 197, 253, 0.55);
+    --ks-icon-color: #2563eb;
+    --ks-icon-glow: rgba(59, 130, 246, 0.25);
+    
+    /* Cancel Button (Glass) */
+    --ks-btn-cancel-bg: rgba(255, 255, 255, 0.75);
+    --ks-btn-cancel-hover: rgba(248, 250, 252, 0.95);
+    --ks-btn-cancel-border: rgba(203, 213, 225, 0.85);
+    --ks-btn-cancel-text: #334155;
+    
+    /* Confirm Button (Vibrant Blue Gradient) */
+    --ks-btn-confirm-gradient: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #4f46e5 100%);
+    --ks-btn-confirm-hover-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #4338ca 100%);
+    --ks-btn-confirm-text: #ffffff;
+    --ks-btn-confirm-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.42),
+                             0 4px 6px -2px rgba(37, 99, 235, 0.25);
+    --ks-btn-confirm-shadow-hover: 0 14px 26px -4px rgba(37, 99, 235, 0.55),
+                                   0 6px 10px -3px rgba(37, 99, 235, 0.35);
+
+    /* Close Button */
+    --ks-btn-close-color: #94a3b8;
+    --ks-btn-close-hover-color: #334155;
+    --ks-btn-close-hover-bg: rgba(148, 163, 184, 0.15);
+}
+
+/* ==========================================================================
+   Dark Mode Overrides (matches html.dark convention)
+   ========================================================================== */
+html.dark {
+    --ks-modal-overlay-bg: rgba(2, 6, 23, 0.72);
+    
+    /* Frosted Glass Card (Dark Mode) */
+    --ks-glass-bg: rgba(15, 23, 42, 0.82);
+    --ks-glass-border: rgba(255, 255, 255, 0.12);
+    --ks-glass-border-outer: rgba(51, 65, 85, 0.65);
+    --ks-glass-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65),
+                       0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+                       0 0 35px -5px rgba(59, 130, 246, 0.15);
+    
+    /* Typography */
+    --ks-modal-title-color: #f8fafc;
+    --ks-modal-desc-color: #94a3b8;
+    
+    /* Icon Glass Accent */
+    --ks-icon-bg-from: rgba(59, 130, 246, 0.22);
+    --ks-icon-bg-to: rgba(99, 102, 241, 0.30);
+    --ks-icon-border: rgba(96, 165, 250, 0.35);
+    --ks-icon-color: #60a5fa;
+    --ks-icon-glow: rgba(59, 130, 246, 0.35);
+    
+    /* Cancel Button (Glass) */
+    --ks-btn-cancel-bg: rgba(30, 41, 59, 0.65);
+    --ks-btn-cancel-hover: rgba(51, 65, 85, 0.85);
+    --ks-btn-cancel-border: rgba(71, 85, 105, 0.65);
+    --ks-btn-cancel-text: #e2e8f0;
+    
+    /* Confirm Button */
+    --ks-btn-confirm-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #6366f1 100%);
+    --ks-btn-confirm-hover-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #4f46e5 100%);
+    --ks-btn-confirm-shadow: 0 10px 22px -5px rgba(59, 130, 246, 0.45);
+    --ks-btn-confirm-shadow-hover: 0 14px 28px -4px rgba(59, 130, 246, 0.6);
+
+    /* Close Button */
+    --ks-btn-close-color: #64748b;
+    --ks-btn-close-hover-color: #f1f5f9;
+    --ks-btn-close-hover-bg: rgba(255, 255, 255, 0.1);
+}
+
+/* ==========================================================================
+   Modal Overlay
+   ========================================================================== */
+.ks-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background-color: var(--ks-modal-overlay-bg);
+    backdrop-filter: blur(var(--ks-modal-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--ks-modal-overlay-blur));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ks-confirm-overlay.is-active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ==========================================================================
+   Modal Glass Card Container
+   ========================================================================== */
+.ks-confirm-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 2rem 1.75rem 1.75rem 1.75rem;
+    background: var(--ks-glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--ks-glass-border);
+    box-shadow: var(--ks-glass-shadow);
+    border-radius: 1.5rem;
+    text-align: center;
+    overflow: hidden;
+    transform: scale(0.92) translateY(12px);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ks-confirm-overlay.is-active .ks-confirm-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+/* Top Subtle Ambient Light Flare */
+.ks-confirm-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+    pointer-events: none;
+}
+
+html.dark .ks-confirm-card::before {
+    background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.8), transparent);
+}
+
+/* ==========================================================================
+   Close (X) Button
+   ========================================================================== */
+.ks-confirm-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: var(--ks-btn-close-color);
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.ks-confirm-close:hover {
+    color: var(--ks-btn-close-hover-color);
+    background-color: var(--ks-btn-close-hover-bg);
+    transform: rotate(90deg);
+}
+
+.ks-confirm-close:focus-visible {
+    box-shadow: 0 0 0 2px var(--ks-icon-color);
+}
+
+/* ==========================================================================
+   Question Mark Icon Badge
+   ========================================================================== */
+.ks-confirm-icon-wrapper {
+    position: relative;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin: 0 auto 1.25rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--ks-icon-bg-from), var(--ks-icon-bg-to));
+    border: 1px solid var(--ks-icon-border);
+    box-shadow: 0 0 30px var(--ks-icon-glow);
+    animation: ks-pulse-ring 3s infinite ease-in-out;
+}
+
+@keyframes ks-pulse-ring {
+    0%, 100% {
+        box-shadow: 0 0 20px var(--ks-icon-glow);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 32px var(--ks-icon-glow);
+        transform: scale(1.03);
+    }
+}
+
+.ks-confirm-icon-wrapper svg,
+.ks-confirm-icon-wrapper i {
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--ks-icon-color);
+    stroke-width: 2.25;
+}
+
+/* Danger Variant (optional for destructive actions like delete) */
+.ks-confirm-card[data-variant="danger"] {
+    --ks-icon-bg-from: rgba(239, 68, 68, 0.15);
+    --ks-icon-bg-to: rgba(244, 63, 94, 0.22);
+    --ks-icon-border: rgba(252, 165, 165, 0.55);
+    --ks-icon-color: #dc2626;
+    --ks-icon-glow: rgba(239, 68, 68, 0.3);
+    
+    --ks-btn-confirm-gradient: linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #e11d48 100%);
+    --ks-btn-confirm-hover-gradient: linear-gradient(135deg, #b91c1c 0%, #dc2626 50%, #be123c 100%);
+    --ks-btn-confirm-shadow: 0 10px 20px -5px rgba(220, 38, 38, 0.42);
+    --ks-btn-confirm-shadow-hover: 0 14px 26px -4px rgba(220, 38, 38, 0.55);
+}
+
+html.dark .ks-confirm-card[data-variant="danger"] {
+    --ks-icon-bg-from: rgba(239, 68, 68, 0.25);
+    --ks-icon-bg-to: rgba(244, 63, 94, 0.32);
+    --ks-icon-border: rgba(248, 113, 113, 0.4);
+    --ks-icon-color: #f87171;
+    --ks-icon-glow: rgba(239, 68, 68, 0.4);
+}
+
+/* ==========================================================================
+   Typography (Title & Description)
+   ========================================================================== */
+.ks-confirm-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--ks-modal-title-color);
+}
+
+.ks-confirm-desc {
+    margin: 0 0 1.75rem 0;
+    font-size: 0.935rem;
+    line-height: 1.55;
+    color: var(--ks-modal-desc-color);
+    word-break: break-word;
+}
+
+/* ==========================================================================
+   Button Actions Row
+   ========================================================================== */
+.ks-confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.875rem;
+    align-items: center;
+}
+
+@media (max-width: 480px) {
+    .ks-confirm-actions {
+        grid-template-columns: 1fr;
+    }
+    .ks-confirm-actions .ks-btn-cancel {
+        order: 2;
+    }
+    .ks-confirm-actions .ks-btn-confirm {
+        order: 1;
+    }
+}
+
+/* Common button styling */
+.ks-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.25rem;
+    font-size: 0.925rem;
+    font-weight: 600;
+    border-radius: 0.875rem;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    text-decoration: none;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ks-btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+}
+
+/* Glass Cancel Button */
+.ks-btn-cancel {
+    background: var(--ks-btn-cancel-bg);
+    color: var(--ks-btn-cancel-text);
+    border: 1px solid var(--ks-btn-cancel-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.ks-btn-cancel:hover:not(:disabled) {
+    background: var(--ks-btn-cancel-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.ks-btn-cancel:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* Blue Gradient Confirm Button */
+.ks-btn-confirm {
+    background: var(--ks-btn-confirm-gradient);
+    color: var(--ks-btn-confirm-text);
+    box-shadow: var(--ks-btn-confirm-shadow);
+}
+
+.ks-btn-confirm:hover:not(:disabled) {
+    background: var(--ks-btn-confirm-hover-gradient);
+    box-shadow: var(--ks-btn-confirm-shadow-hover);
+    transform: translateY(-1px);
+}
+
+.ks-btn-confirm:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Disabled & Submitting States */
+.ks-btn:disabled,
+.ks-btn.is-loading {
+    opacity: 0.65;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none !important;
+}
+
+/* Spinner for Confirm Button */
+.ks-btn-spinner {
+    display: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    animation: ks-spin 0.75s linear infinite;
+}
+
+.ks-btn.is-loading .ks-btn-spinner {
+    display: inline-block;
+}
+
+@keyframes ks-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .ks-confirm-overlay,
+    .ks-confirm-card,
+    .ks-confirm-icon-wrapper,
+    .ks-btn,
+    .ks-confirm-close {
+        transition: none !important;
+        animation: none !important;
+    }
+}

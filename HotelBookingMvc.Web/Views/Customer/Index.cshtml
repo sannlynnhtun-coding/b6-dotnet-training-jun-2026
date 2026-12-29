@@ -1,0 +1,381 @@
+@model List<Hotelbooking.Database.Models.TblCustomer>
+
+@{
+    ViewData["Title"] = "Customer Management";
+}
+
+<div class="max-w-7xl mx-auto space-y-8">
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-2">
+                <i data-lucide="users" class="w-4 h-4 text-blue-500"></i>
+                <span>Customer Management</span>
+            </div>
+
+            <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Customers
+            </h1>
+
+            <p class="text-slate-500 dark:text-slate-400 mt-1">
+                Manage customer directory, contact info, portal accounts, and account active/inactive statuses.
+            </p>
+        </div>
+
+        <a asp-controller="Customer"
+           asp-action="Create"
+           class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl font-semibold shadow-lg shadow-blue-600/20 transition">
+            <i data-lucide="user-plus" class="w-5 h-5"></i>
+            Add Customer
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-sm flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+                <span>@TempData["Success"]</span>
+            </div>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-800 dark:text-rose-300 text-sm flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 dark:text-rose-400"></i>
+                <span>@TempData["Error"]</span>
+            </div>
+        </div>
+    }
+
+    <!-- SUMMARY CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- TOTAL CUSTOMERS -->
+        <div class="premium-card p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Guests</p>
+                    <h2 class="text-3xl font-bold text-slate-900 dark:text-white mt-2">@Model.Count</h2>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center">
+                    <i data-lucide="users" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIVE CUSTOMERS -->
+        <div class="premium-card p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Active Status</p>
+                    <h2 class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">@Model.Count(x => x.IsActive)</h2>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center">
+                    <i data-lucide="user-check" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- PORTAL ACCOUNTS -->
+        <div class="premium-card p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Website Accounts</p>
+                    <h2 class="text-3xl font-bold text-indigo-600 dark:text-indigo-400 mt-2">@Model.Count(x => x.CustomerAccount != null)</h2>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center">
+                    <i data-lucide="globe" class="w-6 h-6 text-indigo-600 dark:text-indigo-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- INACTIVE CUSTOMERS -->
+        <div class="premium-card p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Deactivated</p>
+                    <h2 class="text-3xl font-bold text-rose-600 dark:text-rose-400 mt-2">@Model.Count(x => !x.IsActive)</h2>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center">
+                    <i data-lucide="user-x" class="w-6 h-6 text-rose-600 dark:text-rose-400"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER TABLE CARD -->
+    <div class="premium-card overflow-hidden">
+        <!-- TABLE HEADER -->
+        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-700/60 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h2 class="font-bold text-slate-900 dark:text-white">All Hotel Customers</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Staff directory of walk-in guests and registered public website customers.</p>
+            </div>
+
+            <!-- SEARCH & CLEAR -->
+            <div class="flex items-center gap-2">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input id="customerSearch"
+                           type="text"
+                           placeholder="Search name, phone, email, address..."
+                           class="w-full md:w-80 pl-10 pr-9 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500 transition" />
+                    <button type="button" id="btnClearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-900/60 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
+                        <th class="px-6 py-4">ID &amp; Code</th>
+                        <th class="px-6 py-4">Customer Name</th>
+                        <th class="px-6 py-4">Contact</th>
+                        <th class="px-6 py-4">Address</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4">Registered Date</th>
+                        <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="customerTable" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                    <tr id="noSearchMatchRow" class="hidden">
+                        <td colspan="7" class="px-6 py-12 text-center text-slate-400 dark:text-slate-500">
+                            <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                            <p class="font-medium text-sm">No customers matched your search criteria.</p>
+                            <button type="button" onclick="$('#customerSearch').val('').trigger('input');" class="mt-2 text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold">
+                                Clear Search
+                            </button>
+                        </td>
+                    </tr>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="table-row customer-row hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition">
+                            <!-- ID & CODE -->
+                            <td class="px-6 py-5 whitespace-nowrap">
+                                <div class="font-bold text-slate-900 dark:text-white text-sm">
+                                    #@item.CustomerId
+                                </div>
+                                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50 text-xs font-semibold">
+                                    @item.CustomerCode
+                                </span>
+                            </td>
+
+                            <!-- CUSTOMER NAME -->
+                            <td class="px-6 py-5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl @(item.IsActive ? "bg-blue-50 dark:bg-blue-950/60" : "bg-slate-100 dark:bg-slate-800") flex items-center justify-center shrink-0">
+                                        <i data-lucide="user" class="w-5 h-5 @(item.IsActive ? "text-blue-600 dark:text-blue-400" : "text-slate-400")"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                                            <span>@item.Name</span>
+                                            @if (item.CustomerAccount != null)
+                                            {
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300" title="Registered Website Portal Account">
+                                                    Portal
+                                                </span>
+                                            }
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(item.Nrc))
+                                        {
+                                            <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                                                NRC: @item.Nrc
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- CONTACT (PHONE & EMAIL) -->
+                            <td class="px-6 py-5">
+                                <div class="space-y-1">
+                                    @if (!string.IsNullOrWhiteSpace(item.Phone))
+                                    {
+                                        <div class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                                            <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i>
+                                            <span>@item.Phone</span>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.Email))
+                                    {
+                                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                                            <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i>
+                                            <span>@item.Email</span>
+                                        </div>
+                                    }
+                                    @if (string.IsNullOrWhiteSpace(item.Phone) && string.IsNullOrWhiteSpace(item.Email))
+                                    {
+                                        <span class="text-xs text-slate-400 dark:text-slate-500 italic">No contact provided</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <!-- ADDRESS -->
+                            <td class="px-6 py-5 text-sm text-slate-600 dark:text-slate-300 max-w-xs truncate">
+                                @if (!string.IsNullOrWhiteSpace(item.Address))
+                                {
+                                    <div class="flex items-center gap-1.5" title="@item.Address">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                        <span class="truncate">@item.Address</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-xs text-slate-400 dark:text-slate-500 italic">—</span>
+                                }
+                            </td>
+
+                            <!-- ACCOUNT STATUS -->
+                            <td class="px-6 py-5 whitespace-nowrap">
+                                @if (item.IsActive)
+                                {
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+
+                            <!-- REGISTRATION DATE -->
+                            <td class="px-6 py-5 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+                                @item.CreatedDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td class="px-6 py-5 whitespace-nowrap text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <!-- EDIT -->
+                                    <a asp-controller="Customer"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.CustomerId"
+                                       class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 flex items-center justify-center hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition"
+                                       title="Edit Customer Details">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </a>
+
+                                    <!-- DEACTIVATE / REACTIVATE -->
+                                    <form asp-controller="Customer"
+                                          asp-action="ToggleStatus"
+                                          asp-route-id="@item.CustomerId"
+                                          method="post"
+                                          class="inline"
+                                          data-confirm="@(item.IsActive ? $"Are you sure you want to deactivate customer '{item.Name}'? Inactive customers cannot sign in or create bookings." : $"Are you sure you want to reactivate customer '{item.Name}'?")"
+                                          data-confirm-title="@(item.IsActive ? "Deactivate Customer" : "Reactivate Customer")"
+                                          data-confirm-btn="@(item.IsActive ? "Yes, Deactivate" : "Yes, Reactivate")"
+                                          data-cancel-btn="Cancel"
+                                          data-confirm-variant="@(item.IsActive ? "danger" : "default")">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="w-9 h-9 rounded-lg @(item.IsActive ? "bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 hover:bg-amber-600 hover:text-white" : "bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white") flex items-center justify-center transition"
+                                                title="@(item.IsActive ? "Deactivate Account" : "Reactivate Account")">
+                                            <i data-lucide="@(item.IsActive ? "user-x" : "user-check")" class="w-4 h-4"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- DELETE -->
+                                    <form asp-controller="Customer"
+                                          asp-action="Delete"
+                                          asp-route-id="@item.CustomerId"
+                                          method="post"
+                                          class="inline"
+                                          data-confirm="Are you sure you want to delete customer '@item.Name'? If this customer has historical bookings or payments, deletion will be blocked and deactivation will be recommended instead."
+                                          data-confirm-title="Delete Customer"
+                                          data-confirm-btn="Yes, Delete"
+                                          data-cancel-btn="Cancel"
+                                          data-confirm-variant="danger">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit"
+                                                class="w-9 h-9 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 flex items-center justify-center hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white transition"
+                                                title="Delete Customer">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="px-6 py-16 text-center">
+                                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
+                                    <i data-lucide="users" class="w-7 h-7 text-slate-400"></i>
+                                </div>
+                                <h3 class="font-bold text-slate-800 dark:text-white">No Customers Found</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-5">Add your first customer to get started.</p>
+                                <a asp-controller="Customer" asp-action="Create" class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl font-medium hover:bg-blue-700">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i> Add Customer
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        if (typeof refreshLucideIcons === "function") {
+            refreshLucideIcons();
+        } else if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+            lucide.createIcons();
+        }
+
+        const searchInput = $("#customerSearch");
+        const clearBtn = $("#btnClearSearch");
+        const noMatchRow = $("#noSearchMatchRow");
+
+        function filterCustomers() {
+            const searchValue = searchInput.val().trim().toLowerCase();
+            let visibleCount = 0;
+
+            if (searchValue.length > 0) {
+                clearBtn.removeClass("hidden");
+            } else {
+                clearBtn.addClass("hidden");
+            }
+
+            $(".customer-row").each(function() {
+                const rowText = $(this).text().toLowerCase();
+                if (rowText.includes(searchValue)) {
+                    $(this).show();
+                    visibleCount++;
+                } else {
+                    $(this).hide();
+                }
+            });
+
+            if (visibleCount === 0 && $(".customer-row").length > 0) {
+                noMatchRow.removeClass("hidden");
+            } else {
+                noMatchRow.addClass("hidden");
+            }
+        }
+
+        searchInput.on("input keyup", filterCustomers);
+
+        clearBtn.on("click", function() {
+            searchInput.val("");
+            filterCustomers();
+            searchInput.focus();
+        });
+    </script>
+}

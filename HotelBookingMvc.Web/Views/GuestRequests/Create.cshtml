@@ -1,0 +1,450 @@
+@model HotelBookingMvc.Web.ViewModels.GuestRequestCreateViewModel
+
+@{
+    ViewData["Title"] = "New Guest Request";
+}
+
+<div class="mx-auto max-w-5xl space-y-8 pb-12">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/40">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                </span>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">New Guest Request</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        Add services or extra beds for an active in-house guest booking.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <a asp-action="Index" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            Back to List
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post" id="guestRequestForm" class="space-y-6">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 text-sm"></div>
+
+        <!-- 1. Booking Selection & Snapshot -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 sm:p-7 shadow-sm space-y-5">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">1. Select In-House Booking</h2>
+            </div>
+
+            <div>
+                <label asp-for="BookingId" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Active Booking / Guest <span class="text-rose-500">*</span>
+                </label>
+                <select asp-for="BookingId" asp-items="Model.EligibleBookings" id="selectBooking" onchange="onBookingChanged()"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-sm text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    <option value="">-- Choose an in-house or confirmed booking --</option>
+                </select>
+                <span asp-validation-for="BookingId" class="text-xs text-rose-500 mt-1 block"></span>
+            </div>
+
+            <!-- Booking Summary Snapshot Box -->
+            <div id="bookingSummaryBox" class="@(Model.BookingId > 0 ? "block" : "hidden") rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/80 p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-700/60 pb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        Booking Details Snapshot
+                    </span>
+                    <span id="badgeBookingStatus" class="rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 text-xs font-semibold">
+                        @(Model.BookingStatus ?? "CheckedIn")
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Booking No:</span>
+                        <span id="sumBookingNo" class="font-bold text-slate-800 dark:text-slate-200 text-sm">@(Model.BookingNo ?? "-")</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Guest Name:</span>
+                        <span id="sumCustomerName" class="font-semibold text-slate-800 dark:text-slate-200">@(Model.CustomerName ?? "-")</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Room Assigned:</span>
+                        <span id="sumRoom" class="font-bold text-slate-900 dark:text-white text-sm">Room @(Model.RoomNumber ?? "-") (@(Model.RoomTypeName ?? "-"))</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Extra Bed Rate:</span>
+                        <span id="sumExtraBedRate" class="font-bold text-indigo-600 dark:text-indigo-400">@(Model.ConfiguredExtraBedRate.ToString("N0")) MMK / night</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-1 border-t border-slate-200/40 dark:border-slate-700/40">
+                    <div>
+                        <span class="text-slate-400 block">Check-in Date & Time:</span>
+                        <span id="sumCheckIn" class="font-medium text-slate-700 dark:text-slate-300">@(Model.CheckInDateTime?.ToString("dd MMM yyyy, hh:mm tt") ?? "-")</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Expected Check-out:</span>
+                        <span id="sumCheckOut" class="font-medium text-slate-700 dark:text-slate-300">@(Model.CheckOutDateTime?.ToString("dd MMM yyyy, hh:mm tt") ?? "-")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Additional Services Section -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 sm:p-7 shadow-sm space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700/60">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">2. Additional Services</h2>
+                </div>
+                <button type="button" onclick="addServiceRow()"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 px-3.5 py-1.5 text-xs font-semibold transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    Add Service Line
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40">
+                <table class="w-full text-left text-xs" id="servicesTable">
+                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
+                        <tr>
+                            <th class="p-3 w-56">Service Name</th>
+                            <th class="p-3 w-28">Unit Price</th>
+                            <th class="p-3 w-24">Quantity</th>
+                            <th class="p-3 w-32">Total (MMK)</th>
+                            <th class="p-3">Notes</th>
+                            <th class="p-3 text-right w-14">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <p id="noServicesMsg" class="text-xs text-slate-400 italic text-center py-2">No services added yet. Click "+ Add Service Line" to add services.</p>
+        </div>
+
+        <!-- 3. Extra Beds Section -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 sm:p-7 shadow-sm space-y-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700/60">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">3. Extra Beds</h2>
+                </div>
+                <button type="button" onclick="addExtraBedRow()"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 px-3.5 py-1.5 text-xs font-semibold transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    Add Extra Bed
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40">
+                <table class="w-full text-left text-xs" id="extraBedsTable">
+                    <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-700">
+                        <tr>
+                            <th class="p-3 w-24">Beds Qty</th>
+                            <th class="p-3 w-32">Rate / Night</th>
+                            <th class="p-3 w-36">Start Date</th>
+                            <th class="p-3 w-36">End Date</th>
+                            <th class="p-3 w-20">Nights</th>
+                            <th class="p-3 w-32">Total (MMK)</th>
+                            <th class="p-3">Notes</th>
+                            <th class="p-3 text-right w-14">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="extraBedsTableBody" class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                        <!-- Populated dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <p id="noBedsMsg" class="text-xs text-slate-400 italic text-center py-2">No extra beds added yet. Click "+ Add Extra Bed" to add extra beds.</p>
+        </div>
+
+        <!-- 4. General Remarks -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 sm:p-7 shadow-sm space-y-4">
+            <label asp-for="Remarks" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Staff Remarks / Guest Instructions (Optional)
+            </label>
+            <textarea asp-for="Remarks" rows="2"
+                      placeholder="e.g. Guest requested extra towels along with the bed; deliver laundry by 5:00 PM."
+                      class="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 p-3 text-sm text-slate-800 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none transition"></textarea>
+        </div>
+
+        <!-- 5. Request Financial Breakdown & Submit Card -->
+        <div class="rounded-2xl border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/40 dark:bg-indigo-950/20 p-6 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div class="space-y-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    Additional Request Summary
+                </span>
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
+                    <div>Services Subtotal: <strong id="lblServiceTotal" class="text-slate-900 dark:text-white">0 MMK</strong></div>
+                    <span>•</span>
+                    <div>Extra Beds Subtotal: <strong id="lblExtraBedTotal" class="text-slate-900 dark:text-white">0 MMK</strong></div>
+                    <span>•</span>
+                    <div>Grand Additional Total: <strong id="lblGrandTotal" class="text-indigo-600 dark:text-indigo-400 font-bold text-base">0 MMK</strong></div>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    * Charges will be added to the customer's booking balance once approved. Unit prices are verified on the server.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a asp-action="Index" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 px-5 py-3 text-sm font-semibold transition">
+                    Cancel
+                </a>
+                <button type="submit" id="btnSubmitRequest"
+                        class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-7 py-3 text-sm font-bold text-white shadow-sm hover:shadow transition flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    Submit Guest Request
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Available services catalog
+        const serviceCatalog = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AvailableServices));
+        let defaultExtraBedRate = @Model.ConfiguredExtraBedRate;
+
+        let serviceRowIndex = 0;
+        let extraBedRowIndex = 0;
+
+        function onBookingChanged() {
+            const bookingId = document.getElementById('selectBooking').value;
+            const box = document.getElementById('bookingSummaryBox');
+
+            if (!bookingId) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            fetch('/GuestRequests/GetBookingSummary?bookingId=' + bookingId)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('sumBookingNo').innerText = data.bookingNo;
+                        document.getElementById('sumCustomerName').innerText = data.customerName;
+                        document.getElementById('sumRoom').innerText = 'Room ' + data.roomNumber + ' (' + data.roomTypeName + ')';
+                        document.getElementById('sumCheckIn').innerText = data.checkIn;
+                        document.getElementById('sumCheckOut').innerText = data.checkOut;
+                        document.getElementById('badgeBookingStatus').innerText = data.status;
+                        document.getElementById('sumExtraBedRate').innerText = (data.extraBedRate || 10000).toLocaleString() + ' MMK / night';
+                        defaultExtraBedRate = data.extraBedRate || 10000;
+
+                        // Update any existing extra bed rows with new rate
+                        document.querySelectorAll('.extra-bed-rate-input').forEach(inp => {
+                            inp.value = defaultExtraBedRate;
+                            calcExtraBedTotal(inp);
+                        });
+
+                        box.classList.remove('hidden');
+                        if (window.lucide) lucide.createIcons();
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        // ── Service Lines ─────────────────────────────
+        function addServiceRow() {
+            const tbody = document.getElementById('servicesTableBody');
+            const tr = document.createElement('tr');
+            tr.id = 'svcRow_' + serviceRowIndex;
+
+            let optionsHtml = '<option value="">-- Select Service --</option>';
+            serviceCatalog.forEach(s => {
+                optionsHtml += `<option value="${s.ServiceId}" data-price="${s.Price}">${s.ServiceName} (${s.CategoryName}) - ${s.Price.toLocaleString()} MMK</option>`;
+            });
+
+            tr.innerHTML = `
+                <td class="p-2.5">
+                    <select name="Services[${serviceRowIndex}].ServiceId" class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-white"
+                            onchange="onServiceSelected(this, ${serviceRowIndex})">
+                        ${optionsHtml}
+                    </select>
+                </td>
+                <td class="p-2.5">
+                    <input type="number" id="svcPrice_${serviceRowIndex}" name="Services[${serviceRowIndex}].UnitPrice" value="0" readonly
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 text-xs text-slate-600 dark:text-slate-400 font-semibold" />
+                </td>
+                <td class="p-2.5">
+                    <input type="number" min="1" max="1000" id="svcQty_${serviceRowIndex}" name="Services[${serviceRowIndex}].Qty" value="1"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-white font-semibold"
+                           oninput="calcServiceTotal(${serviceRowIndex})" />
+                </td>
+                <td class="p-2.5">
+                    <span id="svcTotal_${serviceRowIndex}" class="font-bold text-indigo-600 dark:text-indigo-400 text-xs">0 MMK</span>
+                </td>
+                <td class="p-2.5">
+                    <input type="text" name="Services[${serviceRowIndex}].Notes" placeholder="e.g. Morning delivery"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-white" />
+                </td>
+                <td class="p-2.5 text-right">
+                    <button type="button" onclick="removeServiceRow(${serviceRowIndex})"
+                            class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+            serviceRowIndex++;
+            document.getElementById('noServicesMsg').classList.add('hidden');
+            if (window.lucide) lucide.createIcons();
+            recalcGrandTotals();
+        }
+
+        function onServiceSelected(selectElem, idx) {
+            const selectedOpt = selectElem.options[selectElem.selectedIndex];
+            const price = parseFloat(selectedOpt.getAttribute('data-price')) || 0;
+            document.getElementById('svcPrice_' + idx).value = price;
+            calcServiceTotal(idx);
+        }
+
+        function calcServiceTotal(idx) {
+            const price = parseFloat(document.getElementById('svcPrice_' + idx).value) || 0;
+            const qty = parseFloat(document.getElementById('svcQty_' + idx).value) || 0;
+            const total = price * qty;
+            document.getElementById('svcTotal_' + idx).innerText = total.toLocaleString() + ' MMK';
+            recalcGrandTotals();
+        }
+
+        function removeServiceRow(idx) {
+            const row = document.getElementById('svcRow_' + idx);
+            if (row) row.remove();
+            if (document.querySelectorAll('#servicesTableBody tr').length === 0) {
+                document.getElementById('noServicesMsg').classList.remove('hidden');
+            }
+            recalcGrandTotals();
+        }
+
+        // ── Extra Bed Lines ───────────────────────────
+        function addExtraBedRow() {
+            const tbody = document.getElementById('extraBedsTableBody');
+            const tr = document.createElement('tr');
+            tr.id = 'bedRow_' + extraBedRowIndex;
+
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+            tr.innerHTML = `
+                <td class="p-2.5">
+                    <input type="number" min="1" max="5" id="bedQty_${extraBedRowIndex}" name="ExtraBeds[${extraBedRowIndex}].Qty" value="1"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-white font-semibold"
+                           oninput="calcExtraBedTotalRow(${extraBedRowIndex})" />
+                </td>
+                <td class="p-2.5">
+                    <input type="number" id="bedPrice_${extraBedRowIndex}" name="ExtraBeds[${extraBedRowIndex}].UnitPrice" value="${defaultExtraBedRate}" readonly
+                           class="extra-bed-rate-input w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 text-xs text-slate-600 dark:text-slate-400 font-semibold" />
+                </td>
+                <td class="p-2.5">
+                    <input type="date" id="bedStart_${extraBedRowIndex}" name="ExtraBeds[${extraBedRowIndex}].StartDate" value="${today}"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-white"
+                           onchange="calcExtraBedTotalRow(${extraBedRowIndex})" />
+                </td>
+                <td class="p-2.5">
+                    <input type="date" id="bedEnd_${extraBedRowIndex}" name="ExtraBeds[${extraBedRowIndex}].EndDate" value="${tomorrow}"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-white"
+                           onchange="calcExtraBedTotalRow(${extraBedRowIndex})" />
+                </td>
+                <td class="p-2.5">
+                    <span id="bedNights_${extraBedRowIndex}" class="font-bold text-slate-800 dark:text-slate-200 text-xs">1</span>
+                </td>
+                <td class="p-2.5">
+                    <span id="bedTotal_${extraBedRowIndex}" class="font-bold text-cyan-600 dark:text-cyan-400 text-xs">0 MMK</span>
+                </td>
+                <td class="p-2.5">
+                    <input type="text" name="ExtraBeds[${extraBedRowIndex}].Notes" placeholder="e.g. Extra pillows"
+                           class="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-white" />
+                </td>
+                <td class="p-2.5 text-right">
+                    <button type="button" onclick="removeExtraBedRow(${extraBedRowIndex})"
+                            class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+            calcExtraBedTotalRow(extraBedRowIndex);
+            extraBedRowIndex++;
+            document.getElementById('noBedsMsg').classList.add('hidden');
+            if (window.lucide) lucide.createIcons();
+            recalcGrandTotals();
+        }
+
+        function calcExtraBedTotalRow(idx) {
+            const qty = parseFloat(document.getElementById('bedQty_' + idx).value) || 0;
+            const rate = parseFloat(document.getElementById('bedPrice_' + idx).value) || 0;
+            const startStr = document.getElementById('bedStart_' + idx).value;
+            const endStr = document.getElementById('bedEnd_' + idx).value;
+
+            let nights = 1;
+            if (startStr && endStr) {
+                const s = new Date(startStr);
+                const e = new Date(endStr);
+                const diffTime = e - s;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                nights = diffDays > 0 ? diffDays : 1;
+            }
+
+            document.getElementById('bedNights_' + idx).innerText = nights;
+            const total = qty * rate * nights;
+            document.getElementById('bedTotal_' + idx).innerText = total.toLocaleString() + ' MMK';
+            recalcGrandTotals();
+        }
+
+        function removeExtraBedRow(idx) {
+            const row = document.getElementById('bedRow_' + idx);
+            if (row) row.remove();
+            if (document.querySelectorAll('#extraBedsTableBody tr').length === 0) {
+                document.getElementById('noBedsMsg').classList.remove('hidden');
+            }
+            recalcGrandTotals();
+        }
+
+        // ── Grand Total Calculator ───────────────────
+        function recalcGrandTotals() {
+            let svcsTotal = 0;
+            document.querySelectorAll('#servicesTableBody tr').forEach(row => {
+                const priceInp = row.querySelector("input[name*='.UnitPrice']");
+                const qtyInp = row.querySelector("input[name*='.Qty']");
+                if (priceInp && qtyInp) {
+                    svcsTotal += (parseFloat(priceInp.value) || 0) * (parseFloat(qtyInp.value) || 0);
+                }
+            });
+
+            let bedsTotal = 0;
+            document.querySelectorAll('#extraBedsTableBody tr').forEach(row => {
+                const qtyInp = row.querySelector("input[name*='.Qty']");
+                const rateInp = row.querySelector("input[name*='.UnitPrice']");
+                const startInp = row.querySelector("input[name*='.StartDate']");
+                const endInp = row.querySelector("input[name*='.EndDate']");
+
+                if (qtyInp && rateInp && startInp && endInp && startInp.value && endInp.value) {
+                    const s = new Date(startInp.value);
+                    const e = new Date(endInp.value);
+                    const diffDays = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
+                    const nights = diffDays > 0 ? diffDays : 1;
+                    bedsTotal += (parseFloat(qtyInp.value) || 0) * (parseFloat(rateInp.value) || 0) * nights;
+                }
+            });
+
+            document.getElementById('lblServiceTotal').innerText = svcsTotal.toLocaleString() + ' MMK';
+            document.getElementById('lblExtraBedTotal').innerText = bedsTotal.toLocaleString() + ' MMK';
+            document.getElementById('lblGrandTotal').innerText = (svcsTotal + bedsTotal).toLocaleString() + ' MMK';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide) lucide.createIcons();
+            if (document.getElementById('selectBooking').value) {
+                onBookingChanged();
+            }
+        });
+    </script>
+}
